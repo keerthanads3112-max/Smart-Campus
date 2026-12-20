@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Campus – College Complaint Management System</title>
+    <meta
+      name="description"
+      content="Smart Campus – Making Our Campus Better, One Report at a Time. Submit, track, and manage college campus complaints."
+    />
+    <meta property="og:title" content="Smart Campus – College Complaint Management System" />
+    <meta
+      property="og:description"
+      content="Smart Campus – Making Our Campus Better, One Report at a Time. Submit, track, and manage college campus complaints."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="app-layout">
+      <!-- Mobile Overlay -->
+      <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+      <!-- Dark Blue Sidebar Navigation -->
+      <aside id="sidebar" class="sidebar" aria-label="Sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-lockup">
+            <div class="brand-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+            </div>
+            <div>
+              <div class="brand-name">Smart Campus</div>
+              <div class="brand-tagline">Making Our Campus Better, One Report at a Time.</div>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="closeSidebarBtn"
+            class="sidebar-close-btn"
+            aria-label="Close navigation menu"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Main Navigation">
+          <button type="button" class="nav-btn active" data-page="dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9" rx="1" />
+              <rect x="14" y="3" width="7" height="5" rx="1" />
+              <rect x="14" y="12" width="7" height="9" rx="1" />
+              <rect x="3" y="16" width="7" height="5" rx="1" />
+            </svg>
+            <span>Dashboard</span>
+          </button>
+
+          <button type="button" class="nav-btn" data-page="register">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            <span>Register Complaint</span>
+          </button>
+
+          <button type="button" class="nav-btn" data-page="complaints">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+              <rect x="9" y="3" width="6" height="4" rx="1" />
+              <line x1="9" y1="12" x2="15" y2="12" />
+              <line x1="9" y1="16" x2="13" y2="16" />
+            </svg>
+            <span>All Complaints</span>
+          </button>
+
+          <button type="button" class="nav-btn" data-page="track">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <span>Track Complaint</span>
+          </button>
+
+          <button type="button" class="nav-btn" data-page="admin">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            <span>Admin Panel</span>
+          </button>
+
+          <button type="button" class="nav-btn" data-page="about">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+            <span>About</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <strong>College Complaint Portal</strong>
+          <span>Data saved in browser localStorage</span>
+        </div>
+      </aside>
+
+      <!-- Main Workspace Wrapper -->
+      <div class="main-wrapper">
+        <!-- Sticky Top Header -->
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              type="button"
+              id="menuToggleBtn"
+              class="menu-toggle-btn"
+              aria-label="Open navigation menu"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+            <div>
+              <h1 id="pageTitle" class="page-title">Dashboard</h1>
+              <p id="pageSubtitle" class="page-subtitle">
+                Overview of campus complaints and resolution progress
+              </p>
+            </div>
+          </div>
+
+          <button type="button" id="topbarRegisterBtn" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>Register New Complaint</span>
+          </button>
+        </header>
+
+        <!-- Main Page Views -->
+        <main class="main-content">
+          <!-- =====================================
+               1. DASHBOARD VIEW
+               ===================================== -->
+          <section id="page-dashboard" class="page-section active">
+            <div class="hero-banner">
+              <div>
+                <h2>Smart Campus – College Complaint Management System</h2>
+                <p>
+                  Making Our Campus Better, One Report at a Time. Report Wi-Fi, classroom,
+                  electrical, lab equipment, or washroom issues and track their resolution in real time.
+                </p>
+              </div>
+              <button type="button" id="dashRegisterBtn" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span>Register New Complaint</span>
+              </button>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div>
+                  <div class="stat-label">Total Complaints</div>
+                  <div id="statTotal" class="stat-value">0</div>
+                  <div class="stat-hint">All submitted reports</div>
+                </div>
+                <div class="stat-icon stat-icon-total" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div>
+                  <div class="stat-label">Pending Complaints</div>
+                  <div id="statPending" class="stat-value">0</div>
+                  <div class="stat-hint">Awaiting admin review</div>
+                </div>
+                <div class="stat-icon stat-icon-pending" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div>
+                  <div class="stat-label">In Progress</div>
+                  <div id="statInProgress" class="stat-value">0</div>
+                  <div class="stat-hint">Currently being fixed</div>
+                </div>
+                <div class="stat-icon stat-icon-progress" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div>
+                  <div class="stat-label">Resolved Complaints</div>
+                  <div id="statResolved" class="stat-value">0</div>
+                  <div class="stat-hint">Completed &amp; verified</div>
+                </div>
+                <div class="stat-icon stat-icon-resolved" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                    <polyline points="22 4 12 14.01 9 11.01" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recently Submitted Complaints Table -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Recently Submitted Complaints</h3>
+                  <p class="card-subtitle">Latest 5 reports logged across the campus</p>
+                </div>
+                <button type="button" id="viewAllFromDashBtn" class="btn btn-light-blue btn-sm">
+                  View All Complaints
+                </button>
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Complaint ID</th>
+                      <th>Complaint Title</th>
+                      <th>Category</th>
+                      <th>Location</th>
+                      <th>Date</th>
+                      <th>Current Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentComplaintsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- =====================================
+               2. REGISTER COMPLAINT VIEW
+               ===================================== -->
+          <section id="page-register" class="page-section">
+            <div id="registerSuccessBox" class="alert alert-success hidden" role="status">
+              <div>
+                <strong>Complaint Registered Successfully!</strong>
+                <p style="margin-top: 4px;">
+                  Your unique Complaint ID is
+                  <strong id="generatedComplaintId" class="mono-id">CMP000</strong>.
+                  Save this ID to track resolution progress.
+                </p>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" id="copyNewIdBtn" class="btn btn-secondary btn-sm" data-id="">
+                  Copy ID
+                </button>
+                <button type="button" id="trackNewIdBtn" class="btn btn-primary btn-sm" data-id="">
+                  Track This Complaint
+                </button>
+              </div>
+            </div>
+
+            <div id="registerErrorBox" class="alert alert-error hidden" role="alert"></div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Submit a Campus Complaint</h3>
+                  <p class="card-subtitle">
+                    Fill out all required details below. A unique Complaint ID will be generated automatically.
+                  </p>
+                </div>
+              </div>
+
+              <form id="complaintForm" novalidate>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="studentName">
+                      Student Name <span class="required-star">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="studentName"
+                      class="form-control"
+                      placeholder="e.g., Ananya Verma"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="studentUsn">
+                      USN / Student ID <span class="required-star">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="studentUsn"
+                      class="form-control"
+                      placeholder="e.g., 1MS22CS045"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="studentDepartment">
+                      Department <span class="required-star">*</span>
+                    </label>
+                    <select id="studentDepartment" class="form-control" required>
+                      <option value="">-- Select Department --</option>
+                      <option value="CSE">CSE</option>
+                      <option value="ISE">ISE</option>
+                      <option value="AIML">AIML</option>
+                      <option value="ECE">ECE</option>
+                      <option value="EEE">EEE</option>
+                      <option value="Mechanical">Mechanical</option>
+                      <option value="Civil">Civil</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="complaintCategory">
+                      Complaint Category <span class="required-star">*</span>
+                    </label>
+                    <select id="complaintCategory" class="form-control" required>
+                      <option value="">-- Select Category --</option>
+                      <option value="Internet / Wi-Fi">Internet / Wi-Fi</option>
+                      <option value="Classroom Maintenance">Classroom Maintenance</option>
+                      <option value="Electrical Issues">Electrical Issues</option>
+                      <option value="Laboratory Equipment">Laboratory Equipment</option>
+                      <option value="Washroom Maintenance">Washroom Maintenance</option>
+                      <option value="Drinking Water">Drinking Water</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="complaintLocation">
+                      Location / Block <span class="required-star">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="complaintLocation"
+                      class="form-control"
+                      placeholder="e.g., CSE Block, 2nd Floor Lab 3"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="complaintPriority">
+                      Priority <span class="required-star">*</span>
+                    </label>
+                    <select id="complaintPriority" class="form-control" required>
+                      <option value="Low">Low</option>
+                      <option value="Medium" selected>Medium</option>
+                      <option value="High">High</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group full-width">
+                    <label class="form-label" for="complaintTitle">
+                      Complaint Title <span class="required-star">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="complaintTitle"
+                      class="form-control"
+                      placeholder="Short summary of the issue"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-group full-width">
+                    <label class="form-label" for="complaintDescription">
+                      Description <span class="required-star">*</span>
+                    </label>
+                    <textarea
+                      id="complaintDescription"
+                      class="form-control"
+                      placeholder="Describe the problem clearly so the maintenance team can resolve it quickly..."
+                      required
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Submit Complaint</button>
+                  <button type="reset" class="btn btn-secondary">Clear Form</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- =====================================
+               3. ALL COMPLAINTS VIEW
+               ===================================== -->
+          <section id="page-complaints" class="page-section">
+            <div class="card">
+              <div class="filter-bar">
+                <input
+                  type="text"
+                  id="searchInput"
+                  class="form-control"
+                  placeholder="Search by Complaint ID or Title..."
+                  aria-label="Search by Complaint ID or Title"
+                />
+
+                <select id="filterCategory" class="form-control" aria-label="Filter by category">
+                  <option value="All">All Categories</option>
+                  <option value="Internet / Wi-Fi">Internet / Wi-Fi</option>
+                  <option value="Classroom Maintenance">Classroom Maintenance</option>
+                  <option value="Electrical Issues">Electrical Issues</option>
+                  <option value="Laboratory Equipment">Laboratory Equipment</option>
+                  <option value="Washroom Maintenance">Washroom Maintenance</option>
+                  <option value="Drinking Water">Drinking Water</option>
+                  <option value="Other">Other</option>
+                </select>
+
+                <select id="filterStatus" class="form-control" aria-label="Filter by status">
+                  <option value="All">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+
+                <button type="button" id="resetFiltersBtn" class="btn btn-secondary">
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Campus Complaint Records</h3>
+                  <p id="complaintsCountText" class="card-subtitle">Showing 0 complaints</p>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Complaint ID</th>
+                      <th>Student Name</th>
+                      <th>Category</th>
+                      <th>Complaint Title</th>
+                      <th>Location</th>
+                      <th>Date</th>
+                      <th>Priority</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="allComplaintsBody"></tbody>
+                </table>
+              </div>
+
+              <div id="complaintsEmptyState" class="empty-state hidden">
+                <h4>No Complaints Found</h4>
+                <p>No complaint records match your current search text or filter selection.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- =====================================
+               4. TRACK COMPLAINT VIEW
+               ===================================== -->
+          <section id="page-track" class="page-section">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Track Your Complaint Status</h3>
+                  <p class="card-subtitle">
+                    Enter your Complaint ID (for example, CMP001) to view live progress and administrator updates.
+                  </p>
+                </div>
+              </div>
+
+              <form id="trackForm">
+                <div class="track-search-row">
+                  <input
+                    type="text"
+                    id="trackInput"
+                    class="form-control"
+                    placeholder="Enter Complaint ID (e.g., CMP001)"
+                    aria-label="Enter Complaint ID"
+                  />
+                  <button type="submit" class="btn btn-primary">Track Status</button>
+                </div>
+              </form>
+
+              <div id="quickTrackChips" class="quick-ids-row"></div>
+            </div>
+
+            <div id="trackErrorBox" class="alert alert-error hidden" role="alert"></div>
+
+            <div id="trackResultCard" class="card hidden">
+              <div class="card-header">
+                <div>
+                  <div class="mono-id" id="trackResultId" style="font-size: 14px;">CMP001</div>
+                  <h3 class="card-title" id="trackResultTitle" style="margin-top: 2px;">Complaint Title</h3>
+                </div>
+                <div id="trackResultStatusBadge"></div>
+              </div>
+
+              <!-- Status Progression: Pending -> In Progress -> Resolved -->
+              <div class="status-stepper" aria-label="Complaint Status Progression">
+                <div id="stepPending" class="step-item">
+                  <div class="step-circle">1</div>
+                  <div>
+                    <div class="step-title">Pending</div>
+                    <div class="step-desc">Report received</div>
+                  </div>
+                </div>
+
+                <div id="stepInProgress" class="step-item">
+                  <div class="step-circle">2</div>
+                  <div>
+                    <div class="step-title">In Progress</div>
+                    <div class="step-desc">Assigned to team</div>
+                  </div>
+                </div>
+
+                <div id="stepResolved" class="step-item">
+                  <div class="step-circle">3</div>
+                  <div>
+                    <div class="step-title">Resolved</div>
+                    <div class="step-desc">Issue fixed</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="details-grid">
+                <div class="detail-item">
+                  <div class="detail-label">Category</div>
+                  <div class="detail-value" id="trackResultCategory">-</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Submitted Date</div>
+                  <div class="detail-value tabular-nums" id="trackResultDate">-</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Location / Block</div>
+                  <div class="detail-value" id="trackResultLocation">-</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Priority</div>
+                  <div class="detail-value" id="trackResultPriority">-</div>
+                </div>
+                <div class="detail-item" style="grid-column: 1 / -1;">
+                  <div class="detail-label">Submitted By</div>
+                  <div class="detail-value" id="trackResultStudent">-</div>
+                </div>
+              </div>
+
+              <div class="description-box">
+                <div class="detail-label">Complaint Description</div>
+                <p id="trackResultDescription">-</p>
+              </div>
+
+              <div class="description-box" style="margin-bottom: 0; background-color: var(--blue-light); border-color: var(--blue-border);">
+                <div class="detail-label" style="color: var(--blue-primary);">Administrator Response</div>
+                <p id="trackResultAdminResponse" style="color: var(--text-primary);">-</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- =====================================
+               5. ADMIN PANEL VIEW
+               ===================================== -->
+          <section id="page-admin" class="page-section">
+            <div class="alert alert-info">
+              <div>
+                <strong>Demonstration Admin Interface</strong>
+                <p style="margin-top: 2px;">
+                  This academic prototype opens the Admin Panel directly without login authentication.
+                  Changes made here update localStorage, Dashboard statistics, and Track Complaint pages immediately.
+                </p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Manage Campus Complaints</h3>
+                  <p id="adminSummaryText" class="card-subtitle">Showing all complaints</p>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <label for="adminStatusFilter" class="form-label" style="white-space: nowrap;">
+                    Filter by Status:
+                  </label>
+                  <select id="adminStatusFilter" class="form-control" style="width: auto; min-width: 160px;">
+                    <option value="All">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Resolved">Resolved</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Complaint ID</th>
+                      <th>Student &amp; Dept</th>
+                      <th>Category</th>
+                      <th>Title</th>
+                      <th>Location</th>
+                      <th>Current Status</th>
+                      <th>Admin Response</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminComplaintsBody"></tbody>
+                </table>
+              </div>
+
+              <div id="adminEmptyState" class="empty-state hidden">
+                <h4>No Complaints in This Status</h4>
+                <p>Try selecting a different status filter above.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- =====================================
+               6. ABOUT VIEW
+               ===================================== -->
+          <section id="page-about" class="page-section">
+            <div class="card">
+              <h3 class="card-title" style="font-size: 20px;">
+                Smart Campus – College Complaint Management System
+              </h3>
+              <p class="card-subtitle" style="margin-top: 4px; color: var(--blue-primary); font-weight: 600;">
+                "Making Our Campus Better, One Report at a Time."
+              </p>
+
+              <div class="description-box" style="margin-top: 18px; margin-bottom: 0;">
+                <div class="detail-label">Project Objective</div>
+                <p style="color: var(--text-primary);">
+                  To provide a simple digital platform for students to report campus-related problems
+                  and help college administrators monitor and resolve them efficiently.
+                </p>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">Main Objectives</h3>
+              <ul class="objectives-list">
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>Simplify complaint registration.</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>Improve communication between students and administrators.</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>Track complaint resolution.</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>Maintain a record of campus issues.</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>Improve campus facilities.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">How the System Works</h3>
+              <div class="workflow-grid">
+                <div class="workflow-step">
+                  <span class="workflow-num">Step 1</span>
+                  <h4>Submit Report</h4>
+                  <p>Student fills out the complaint form with category, location, priority, and details.</p>
+                </div>
+                <div class="workflow-step">
+                  <span class="workflow-num">Step 2</span>
+                  <h4>Auto-Generate ID</h4>
+                  <p>System assigns a unique ID (such as CMP006) and saves the report in localStorage.</p>
+                </div>
+                <div class="workflow-step">
+                  <span class="workflow-num">Step 3</span>
+                  <h4>Admin Review</h4>
+                  <p>Administrator inspects the issue, updates status, and posts an official response.</p>
+                </div>
+                <div class="workflow-step">
+                  <span class="workflow-num">Step 4</span>
+                  <h4>Track Progress</h4>
+                  <p>Student searches by Complaint ID to view Pending, In Progress, or Resolved status.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- =====================================
+         MODAL 1: VIEW COMPLAINT DETAILS
+         ===================================== -->
+    <div id="detailsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailsModalTitle">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <span id="detailsModalId" class="mono-id">CMP001</span>
+            <h3 id="detailsModalTitle" class="modal-title">Complaint Details</h3>
+          </div>
+          <button type="button" id="closeDetailsModalBtn" class="modal-close-btn" aria-label="Close modal">
+            &times;
+          </button>
+        </div>
+
+        <div class="details-grid">
+          <div class="detail-item">
+            <div class="detail-label">Student</div>
+            <div id="detailsModalStudent" class="detail-value">-</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Department</div>
+            <div id="detailsModalDept" class="detail-value">-</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Category</div>
+            <div id="detailsModalCategory" class="detail-value">-</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Location / Block</div>
+            <div id="detailsModalLocation" class="detail-value">-</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Submitted Date</div>
+            <div id="detailsModalDate" class="detail-value tabular-nums">-</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Priority &amp; Status</div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px;">
+              <span id="detailsModalPriority"></span>
+              <span id="detailsModalStatus"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="description-box">
+          <div class="detail-label">Description</div>
+          <p id="detailsModalDescription">-</p>
+        </div>
+
+        <div class="description-box" style="background-color: var(--blue-light); border-color: var(--blue-border);">
+          <div class="detail-label" style="color: var(--blue-primary);">Administrator Response</div>
+          <p id="detailsModalResponse" style="color: var(--text-primary);">-</p>
+        </div>
+
+        <div class="form-actions" style="justify-content: flex-end; margin-top: 16px;">
+          <button type="button" id="detailsTrackShortcutBtn" class="btn btn-light-blue" data-id="">
+            Track This Complaint
+          </button>
+          <button type="button" id="closeDetailsFooterBtn" class="btn btn-secondary">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================
+         MODAL 2: ADMIN UPDATE STATUS & RESPONSE
+         ===================================== -->
+    <div id="adminModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <span id="adminModalId" class="mono-id">CMP001</span>
+            <h3 id="adminModalTitle" class="modal-title">Update Complaint</h3>
+          </div>
+          <button type="button" id="closeAdminModalBtn" class="modal-close-btn" aria-label="Close modal">
+            &times;
+          </button>
+        </div>
+
+        <p id="adminModalMeta" style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;"></p>
+
+        <div class="description-box">
+          <div class="detail-label">Complaint Description</div>
+          <p id="adminModalDescription">-</p>
+        </div>
+
+        <form id="adminUpdateForm">
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label" for="adminModalStatus">Update Status</label>
+            <select id="adminModalStatus" class="form-control" required>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="adminModalResponse">Administrator Response</label>
+            <textarea
+              id="adminModalResponse"
+              class="form-control"
+              placeholder="Write an update or resolution note for the student..."
+            ></textarea>
+          </div>
+
+          <div class="form-actions" style="justify-content: flex-end;">
+            <button type="button" id="cancelAdminModalBtn" class="btn btn-secondary">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastMessage" class="toast hidden" role="status" aria-live="polite"></div>
+  </body>
+</html>

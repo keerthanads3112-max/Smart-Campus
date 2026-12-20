@@ -1,0 +1,6 @@
+{
+  "name": "Smart Campus – College Complaint Management System",
+  "description": "A simple digital platform for college students to report campus issues, track resolution progress, and allow administrators to manage and update complaint statuses.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
