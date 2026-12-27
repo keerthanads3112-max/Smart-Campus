@@ -1,187 +1,14 @@
-/* =========================================================
-   Smart Campus – College Complaint Management System
-   Beginner-Friendly Vanilla JavaScript + localStorage
-   ========================================================= */
+/* Smart Campus frontend: role-aware API client for the existing interface. */
 
-// Keys used to store and check data in browser localStorage
-var STORAGE_KEY = "smartCampusComplaints";
-var INIT_KEY = "smartCampusInitialized";
-
-// Initial sample complaints loaded only on the very first visit
-var SAMPLE_COMPLAINTS = [
-  {
-    id: "CMP001",
-    studentName: "Aarav Sharma",
-    usn: "1MS22CS014",
-    department: "CSE",
-    category: "Internet / Wi-Fi",
-    location: "Computer Lab 2, Block A",
-    title: "Wi-Fi not working in Computer Lab 2",
-    description:
-      "The campus Wi-Fi network disconnects every few minutes in Computer Lab 2, making it difficult to access online lab assignments.",
-    priority: "High",
-    status: "Pending",
-    date: "2026-11-24",
-    adminResponse: ""
-  },
-  {
-    id: "CMP002",
-    studentName: "Priya Nair",
-    usn: "1MS22IS038",
-    department: "ISE",
-    category: "Classroom Maintenance",
-    location: "Room 304, Academic Block",
-    title: "Classroom projector not working",
-    description:
-      "The ceiling-mounted projector in Room 304 powers on but shows 'No Signal' when connected via HDMI.",
-    priority: "Medium",
-    status: "In Progress",
-    date: "2026-11-25",
-    adminResponse: "IT maintenance team has inspected the HDMI port and ordered a replacement cable."
-  },
-  {
-    id: "CMP003",
-    studentName: "Rohan Kulkarni",
-    usn: "1MS22CS079",
-    department: "CSE",
-    category: "Electrical Issues",
-    location: "CSE Block, 2nd Floor Corridor",
-    title: "Lights not working in CSE Block",
-    description:
-      "Three LED tube lights near the CSE seminar hall corridor are completely out, causing low visibility in the evening.",
-    priority: "Medium",
-    status: "Resolved",
-    date: "2026-11-21",
-    adminResponse: "Electrician replaced the faulty tube lights and checked the main switchboard."
-  },
-  {
-    id: "CMP004",
-    studentName: "Sneha Patel",
-    usn: "1MS22EC026",
-    department: "ECE",
-    category: "Washroom Maintenance",
-    location: "ECE Block, Ground Floor",
-    title: "Water leakage in washroom",
-    description:
-      "Continuous water leakage from the second washbasin tap in the ground floor washroom is making the floor slippery.",
-    priority: "High",
-    status: "Pending",
-    date: "2026-11-27",
-    adminResponse: ""
-  },
-  {
-    id: "CMP005",
-    studentName: "Karthik Rao",
-    usn: "1MS22AI019",
-    department: "AIML",
-    category: "Laboratory Equipment",
-    location: "Programming Lab 1",
-    title: "Computer keyboard not working in Lab 1",
-    description:
-      "Several keys on System No. 12 in Lab 1 are unresponsive during practical coding sessions.",
-    priority: "Low",
-    status: "In Progress",
-    date: "2026-11-28",
-    adminResponse: "Lab technician has logged the hardware issue and scheduled keyboard replacement."
-  }
-];
-
-// Global array holding all complaints in memory
 var complaintsList = [];
+var currentUser = null;
 var activeAdminComplaintId = "";
 var lastTrackedId = "";
+var toastTimer = 0;
+var passwordResetToken = "";
 
-/**
- * Loads complaints from localStorage.
- * Seeds sample complaints only if the application is opened for the first time.
- */
-function loadComplaints() {
-  var isInitialized = localStorage.getItem(INIT_KEY);
-  var storedData = localStorage.getItem(STORAGE_KEY);
-
-  if (!isInitialized && storedData === null) {
-    complaintsList = SAMPLE_COMPLAINTS.slice();
-    saveComplaints(complaintsList);
-    localStorage.setItem(INIT_KEY, "true");
-  } else {
-    try {
-      complaintsList = storedData ? JSON.parse(storedData) : [];
-    } catch (error) {
-      complaintsList = [];
-    }
-  }
-}
-
-/**
- * Saves the complaints array into browser localStorage.
- */
-function saveComplaints(list) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-}
-
-/**
- * Generates the next unique Complaint ID such as CMP001, CMP006, etc.
- */
-function generateComplaintId() {
-  var maxNumber = 0;
-
-  for (var i = 0; i < complaintsList.length; i++) {
-    var idText = complaintsList[i].id || "";
-    var numericPart = parseInt(idText.replace("CMP", ""), 10);
-    if (!isNaN(numericPart) && numericPart > maxNumber) {
-      maxNumber = numericPart;
-    }
-  }
-
-  var nextNumber = maxNumber + 1;
-  var paddedNumber = String(nextNumber);
-  while (paddedNumber.length < 3) {
-    paddedNumber = "0" + paddedNumber;
-  }
-
-  return "CMP" + paddedNumber;
-}
-
-/**
- * Returns today's date in YYYY-MM-DD format.
- */
-function getTodayDate() {
-  var today = new Date();
-  var year = today.getFullYear();
-  var month = String(today.getMonth() + 1);
-  var day = String(today.getDate());
-
-  if (month.length < 2) month = "0" + month;
-  if (day.length < 2) day = "0" + day;
-
-  return year + "-" + month + "-" + day;
-}
-
-/**
- * Formats YYYY-MM-DD into a readable date like "29 Nov 2026".
- */
-function formatDate(dateStr) {
-  if (!dateStr) return "-";
-  var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  var parts = dateStr.split("-");
-  if (parts.length !== 3) return dateStr;
-
-  var year = parts[0];
-  var monthIndex = parseInt(parts[1], 10) - 1;
-  var day = parts[2];
-
-  if (monthIndex >= 0 && monthIndex < 12) {
-    return day + " " + months[monthIndex] + " " + year;
-  }
-  return dateStr;
-}
-
-/**
- * Escapes special HTML characters to safely display user-entered text.
- */
-function escapeHTML(text) {
-  if (!text) return "";
-  return String(text)
+function escapeHTML(value) {
+  return String(value == null ? "" : value)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -189,105 +16,368 @@ function escapeHTML(text) {
     .replace(/'/g, "&#39;");
 }
 
-/**
- * Returns an HTML badge string for a complaint status.
- */
-function createStatusBadge(status) {
-  var cssClass = "badge-pending";
-  if (status === "In Progress") {
-    cssClass = "badge-progress";
-  } else if (status === "Resolved") {
-    cssClass = "badge-resolved";
+function formatDate(value) {
+  if (!value) return "-";
+  var parsed = new Date(value.length === 10 ? value + "T00:00:00" : value);
+  return Number.isNaN(parsed.getTime())
+    ? value
+    : new Intl.DateTimeFormat(undefined, {day: "numeric", month: "short", year: "numeric"}).format(parsed);
+}
+
+function formatDateTime(value) {
+  if (!value) return "-";
+  var parsed = new Date(value);
+  return Number.isNaN(parsed.getTime())
+    ? value
+    : new Intl.DateTimeFormat(undefined, {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(parsed);
+}
+
+async function apiRequest(url, options) {
+  var requestOptions = Object.assign({credentials: "same-origin"}, options || {});
+  if (requestOptions.body && !(requestOptions.body instanceof FormData)) {
+    requestOptions.headers = Object.assign({"Content-Type": "application/json"}, requestOptions.headers || {});
+    requestOptions.body = JSON.stringify(requestOptions.body);
   }
+  var response;
+  try {
+    response = await fetch(url, requestOptions);
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error("Cannot reach the Smart Campus API. Start the backend on port 3001 and check the Vite /api proxy.");
+    }
+    throw error;
+  }
+  var body = null;
+  if (response.status !== 204) {
+    var responseText = await response.text();
+    try {
+      body = JSON.parse(responseText);
+    } catch (_error) {
+      body = {error: "Unexpected API response (" + response.status + "). Check that the request URL and backend route match."};
+    }
+  }
+  if (response.status === 502 || response.status === 504) {
+    body = {error: "The API server is unavailable (" + response.status + "). Check the backend startup output, SESSION_SECRET, and DATABASE_PATH."};
+  }
+  if (response.status === 401 &&
+      url !== "/api/auth/login" &&
+      url !== "/api/auth/register") {
+    showSignedOutScreen();
+  }
+  if (!response.ok) throw new Error(body && body.error ? body.error : "The request could not be completed.");
+  return body;
+}
+
+function createStatusBadge(status) {
+  var cssClass = status === "Resolved" ? "badge-resolved" : status === "In Progress" ? "badge-progress" : "badge-pending";
   return '<span class="badge ' + cssClass + '">' + escapeHTML(status) + "</span>";
 }
 
-/**
- * Returns an HTML tag string for complaint priority.
- */
 function createPriorityTag(priority) {
-  var cssClass = "priority-low";
-  if (priority === "High") {
-    cssClass = "priority-high";
-  } else if (priority === "Medium") {
-    cssClass = "priority-medium";
-  }
+  var cssClass = priority === "High" ? "priority-high" : priority === "Medium" ? "priority-medium" : "priority-low";
   return '<span class="priority-tag ' + cssClass + '">' + escapeHTML(priority) + "</span>";
 }
 
-/**
- * Finds a single complaint object by its ID (case-insensitive).
- */
-function findComplaintById(complaintId) {
-  var targetId = String(complaintId || "").trim().toUpperCase();
-  for (var i = 0; i < complaintsList.length; i++) {
-    if (complaintsList[i].id.toUpperCase() === targetId) {
-      return complaintsList[i];
-    }
-  }
-  return null;
-}
-
-/**
- * Displays a temporary notification message at the bottom-right corner.
- */
 function showToast(message) {
   var toast = document.getElementById("toastMessage");
-  if (!toast) return;
   toast.textContent = message;
   toast.classList.remove("hidden");
-
-  setTimeout(function () {
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(function () {
     toast.classList.add("hidden");
-  }, 3000);
+  }, 3200);
 }
 
-/**
- * Switches between the six application pages without reloading the browser.
- */
+function showAuthError(message) {
+  var errorBox = document.getElementById("authErrorBox");
+  errorBox.textContent = message;
+  errorBox.classList.remove("hidden");
+}
+
+function showAuthNotice(message) {
+  var notice = document.getElementById("authNoticeBox");
+  notice.textContent = message;
+  notice.classList.remove("hidden");
+}
+
+function clearAuthError() {
+  var errorBox = document.getElementById("authErrorBox");
+  errorBox.textContent = "";
+  errorBox.classList.add("hidden");
+  var notice = document.getElementById("authNoticeBox");
+  if (notice) {
+    notice.textContent = "";
+    notice.classList.add("hidden");
+  }
+}
+
+function setFormBusy(form, busy) {
+  var button = form.querySelector('button[type="submit"]');
+  if (!button) return;
+  button.disabled = busy;
+  button.setAttribute("aria-busy", String(busy));
+}
+
+function showAuthenticatedApp(user) {
+  currentUser = user;
+  document.getElementById("authScreen").classList.add("hidden");
+  document.getElementById("appLayout").classList.remove("hidden");
+  document.getElementById("currentUserLabel").textContent =
+    user.name + " · " + (user.role === "admin" ? "Administrator" : "Student");
+  document.getElementById("complaintsNavLabel").textContent =
+    user.role === "admin" ? "All Complaints" : "My Complaints";
+
+  document.querySelectorAll(".nav-btn").forEach(function (button) {
+    var page = button.getAttribute("data-page");
+    button.classList.toggle(
+      "hidden",
+      (user.role === "student" && page === "admin") ||
+        (user.role === "admin" && ["register", "track", "notifications"].includes(page))
+    );
+  });
+  document.getElementById("adminDashboardChart").classList.toggle("hidden", user.role !== "admin");
+  document.getElementById("profileStudentDetails").classList.toggle("hidden", user.role !== "student");
+  document.getElementById("topbarRegisterBtn").classList.toggle("hidden", user.role !== "student");
+  document.getElementById("dashRegisterBtn").classList.toggle("hidden", user.role !== "student");
+  document.getElementById("pageTitle").textContent =
+    user.role === "admin" ? "Admin Dashboard" : "Student Dashboard";
+  document.getElementById("pageSubtitle").textContent =
+    user.role === "admin"
+      ? "Review campus reports and follow verified resolution progress"
+      : "Your campus reports and their resolution progress";
+  document.getElementById("dashboardWelcome").textContent = user.role === "student"
+    ? "Welcome back, " + user.name
+    : "Campus operations overview";
+  document.getElementById("profileName").value = user.name;
+  document.getElementById("profileEmail").value = user.email;
+  document.getElementById("profileRole").value = user.role === "admin" ? "Administrator" : "Student";
+  document.getElementById("profileStudentId").value = user.usn || "Not applicable";
+  document.getElementById("profileDepartment").value = user.department || "Not applicable";
+
+  if (user.role === "student") {
+    document.getElementById("studentName").value = user.name;
+    document.getElementById("studentUsn").value = user.usn;
+    document.getElementById("studentDepartment").value = user.department;
+    document.getElementById("studentName").readOnly = true;
+    document.getElementById("studentUsn").readOnly = true;
+    document.getElementById("studentDepartment").disabled = true;
+  }
+  refreshAllViews().catch(function (error) {
+    showToast(error.message);
+  });
+  navigateTo("dashboard");
+}
+
+function showSignedOutScreen() {
+  currentUser = null;
+  complaintsList = [];
+  lastTrackedId = "";
+  activeAdminComplaintId = "";
+  document.getElementById("studentLoginForm").reset();
+  document.getElementById("adminLoginForm").reset();
+  document.getElementById("studentSignupForm").reset();
+  document.getElementById("studentLoginForm").classList.remove("hidden");
+  document.getElementById("studentSignupForm").classList.add("hidden");
+  document.getElementById("showStudentSignupBtn").classList.remove("hidden");
+  document.getElementById("authRecoveryPanel").classList.add("hidden");
+  document.getElementById("forgotPasswordForm").classList.remove("hidden");
+  document.getElementById("resetPasswordForm").classList.add("hidden");
+  document.getElementById("showStudentSignupBtn").classList.remove("hidden");
+  passwordResetToken = "";
+  switchRoleTab("student");
+  document.getElementById("detailsModal").classList.add("hidden");
+  document.getElementById("adminModal").classList.add("hidden");
+  document.getElementById("appLayout").classList.add("hidden");
+  document.getElementById("authScreen").classList.remove("hidden");
+  clearAuthError();
+}
+
+async function handleLogin(event) {
+  event.preventDefault();
+  clearAuthError();
+  var form = event.currentTarget;
+  setFormBusy(form, true);
+  try {
+    var data = new FormData(form);
+    var result = await apiRequest("/api/auth/login", {
+      method: "POST",
+      body: {
+        email: data.get("email"),
+        password: data.get("password"),
+        role: form.id === "adminLoginForm" ? "admin" : "student",
+      },
+    });
+    form.reset();
+    showAuthenticatedApp(result.user);
+  } catch (error) {
+    showAuthError(error.message);
+  } finally {
+    setFormBusy(form, false);
+  }
+}
+
+function switchRoleTab(role) {
+  var studentSelected = role === "student";
+  document.getElementById("studentRoleTab").classList.toggle("active", studentSelected);
+  document.getElementById("adminRoleTab").classList.toggle("active", !studentSelected);
+  document.getElementById("studentRoleTab").setAttribute("aria-selected", String(studentSelected));
+  document.getElementById("adminRoleTab").setAttribute("aria-selected", String(!studentSelected));
+  document.getElementById("studentLoginForm").classList.toggle("hidden", !studentSelected);
+  document.getElementById("adminLoginForm").classList.toggle("hidden", studentSelected);
+  document.getElementById("authCardTitle").textContent = studentSelected ? "Welcome back" : "Administrator sign in";
+  document.getElementById("authCardSubtitle").textContent = studentSelected
+    ? "Sign in to your student account"
+    : "Sign in to manage campus complaints";
+  document.getElementById("showStudentSignupBtn").classList.toggle("hidden", !studentSelected);
+  document.getElementById("studentSignupForm").classList.add("hidden");
+  document.getElementById("authRecoveryPanel").classList.add("hidden");
+  document.querySelector(".role-tabs").classList.remove("hidden");
+  clearAuthError();
+}
+
+function openRecovery(token) {
+  passwordResetToken = token || "";
+  document.getElementById("studentLoginForm").classList.add("hidden");
+  document.getElementById("adminLoginForm").classList.add("hidden");
+  document.getElementById("studentSignupForm").classList.add("hidden");
+  document.getElementById("showStudentSignupBtn").classList.add("hidden");
+  document.querySelector(".role-tabs").classList.add("hidden");
+  document.getElementById("authRecoveryPanel").classList.remove("hidden");
+  document.getElementById("forgotPasswordForm").classList.toggle("hidden", Boolean(passwordResetToken));
+  document.getElementById("resetPasswordForm").classList.toggle("hidden", !passwordResetToken);
+  document.getElementById("authCardTitle").textContent = passwordResetToken ? "Set a new password" : "Password recovery";
+  document.getElementById("authCardSubtitle").textContent = passwordResetToken
+    ? "Choose a strong password to secure your account"
+    : "We’ll send a secure reset link to your account email";
+  clearAuthError();
+}
+
+function closeRecovery() {
+  document.getElementById("authRecoveryPanel").classList.add("hidden");
+  document.querySelector(".role-tabs").classList.remove("hidden");
+  switchRoleTab(document.getElementById("adminRoleTab").classList.contains("active") ? "admin" : "student");
+}
+
+async function handleForgotPasswordSubmit(event) {
+  event.preventDefault();
+  clearAuthError();
+  var form = event.currentTarget;
+  setFormBusy(form, true);
+  try {
+    var email = document.getElementById("recoveryEmail").value.trim();
+    var result = await apiRequest("/api/auth/forgot-password", {
+      method: "POST",
+      body: {email: email},
+    });
+    showAuthNotice(result.message);
+  } catch (error) {
+    showAuthError(error.message);
+  } finally {
+    setFormBusy(form, false);
+  }
+}
+
+async function handleResetPasswordSubmit(event) {
+  event.preventDefault();
+  clearAuthError();
+  var password = document.getElementById("resetPassword").value;
+  if (password !== document.getElementById("resetPasswordConfirm").value) {
+    showAuthError("The password confirmation does not match.");
+    return;
+  }
+  var form = event.currentTarget;
+  setFormBusy(form, true);
+  try {
+    var result = await apiRequest("/api/auth/reset-password", {
+      method: "POST",
+      body: {token: passwordResetToken, password: password},
+    });
+    var cleanUrl = new URL(window.location.href);
+    cleanUrl.searchParams.delete("reset");
+    window.history.replaceState(null, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    form.reset();
+    passwordResetToken = "";
+    closeRecovery();
+    showAuthNotice(result.message);
+  } catch (error) {
+    showAuthError(error.message);
+  } finally {
+    setFormBusy(form, false);
+  }
+}
+
+async function handleStudentSignup(event) {
+  event.preventDefault();
+  clearAuthError();
+  var form = event.currentTarget;
+  var password = document.getElementById("signupPassword").value;
+  if (password !== document.getElementById("signupPasswordConfirm").value) {
+    showAuthError("The password confirmation does not match.");
+    return;
+  }
+  setFormBusy(form, true);
+  try {
+    var data = new FormData(form);
+    var result = await apiRequest("/api/auth/register", {
+      method: "POST",
+      body: {
+        name: data.get("name"),
+        email: data.get("email"),
+        usn: data.get("usn"),
+        department: data.get("department"),
+        password: password,
+      },
+    });
+    form.reset();
+    showAuthenticatedApp(result.user);
+  } catch (error) {
+    showAuthError(error.message);
+  } finally {
+    setFormBusy(form, false);
+  }
+}
+
+async function handleLogout() {
+  try {
+    await apiRequest("/api/auth/logout", {method: "POST"});
+    showSignedOutScreen();
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
 function navigateTo(pageName) {
-  var pageSections = document.querySelectorAll(".page-section");
-  var navButtons = document.querySelectorAll(".nav-btn");
+  var allowedPages = currentUser && currentUser.role === "admin"
+    ? ["dashboard", "complaints", "admin", "profile", "about"]
+    : ["dashboard", "register", "complaints", "track", "notifications", "profile", "about"];
+  if (!allowedPages.includes(pageName)) return;
 
-  for (var i = 0; i < pageSections.length; i++) {
-    pageSections[i].classList.remove("active");
-  }
+  document.querySelectorAll(".page-section").forEach(function (section) {
+    section.classList.toggle("active", section.id === "page-" + pageName);
+  });
+  document.querySelectorAll(".nav-btn").forEach(function (button) {
+    button.classList.toggle("active", button.getAttribute("data-page") === pageName);
+  });
 
-  for (var j = 0; j < navButtons.length; j++) {
-    navButtons[j].classList.remove("active");
-    if (navButtons[j].getAttribute("data-page") === pageName) {
-      navButtons[j].classList.add("active");
-    }
-  }
-
-  var activeSection = document.getElementById("page-" + pageName);
-  if (activeSection) {
-    activeSection.classList.add("active");
-  }
-
-  // Update Top Bar title and subtitle based on the selected section
   var pageTitles = {
-    dashboard: ["Dashboard", "Overview of campus complaints and resolution progress"],
+    dashboard: [currentUser.role === "admin" ? "Admin Dashboard" : "Student Dashboard",
+      currentUser.role === "admin" ? "Review campus reports and follow verified resolution progress" : "Your campus reports and their resolution progress"],
     register: ["Register Complaint", "Submit a new campus facility or maintenance issue"],
-    complaints: ["All Complaints", "Search, filter, and inspect all reported campus issues"],
-    track: ["Track Complaint", "Check live status progression using your Complaint ID"],
-    admin: ["Admin Panel", "Demonstration Admin Interface for managing complaint statuses"],
-    about: ["About Smart Campus", "Project overview, objectives, and system workflow"]
+    complaints: [currentUser.role === "admin" ? "All Complaints" : "My Complaints", "Search, filter, and inspect reported campus issues"],
+    track: ["Track Complaint", "Check status updates and supporting evidence"],
+    admin: ["Admin Panel", "Manage complaints and post evidence-backed status updates"],
+    notifications: ["Notifications", "Updates to your campus complaints"],
+    profile: ["Your Profile", "Manage your account details"],
+    about: ["About Smart Campus", "Project overview, objectives, and system workflow"],
   };
-
-  var titleEl = document.getElementById("pageTitle");
-  var subtitleEl = document.getElementById("pageSubtitle");
-  if (titleEl && subtitleEl && pageTitles[pageName]) {
-    titleEl.textContent = pageTitles[pageName][0];
-    subtitleEl.textContent = pageTitles[pageName][1];
-  }
-
+  document.getElementById("pageTitle").textContent = pageTitles[pageName][0];
+  document.getElementById("pageSubtitle").textContent = pageTitles[pageName][1];
   closeMobileSidebar();
 }
 
-/**
- * Opens or closes the sidebar drawer on mobile viewports.
- */
 function openMobileSidebar() {
   document.getElementById("sidebar").classList.add("open");
   document.getElementById("sidebarOverlay").classList.add("show");
@@ -298,227 +388,153 @@ function closeMobileSidebar() {
   document.getElementById("sidebarOverlay").classList.remove("show");
 }
 
-/**
- * Updates the four Dashboard statistic cards and the Recently Submitted table.
- */
+function findComplaintById(id) {
+  var target = String(id || "").trim().toUpperCase();
+  return complaintsList.find(function (complaint) {
+    return complaint.id.toUpperCase() === target;
+  }) || null;
+}
+
 function renderDashboard() {
-  var total = complaintsList.length;
-  var pending = 0;
-  var inProgress = 0;
-  var resolved = 0;
+  var stats = {total: complaintsList.length, pending: 0, progress: 0, resolved: 0};
+  complaintsList.forEach(function (complaint) {
+    if (complaint.status === "Pending") stats.pending++;
+    if (complaint.status === "In Progress") stats.progress++;
+    if (complaint.status === "Resolved") stats.resolved++;
+  });
+  document.getElementById("statTotal").textContent = stats.total;
+  document.getElementById("statPending").textContent = stats.pending;
+  document.getElementById("statInProgress").textContent = stats.progress;
+  document.getElementById("statResolved").textContent = stats.resolved;
+  document.getElementById("adminStatusChart").innerHTML = [
+    ["Pending", stats.pending, "chart-pending"],
+    ["In Progress", stats.progress, "chart-progress"],
+    ["Resolved", stats.resolved, "chart-resolved"],
+  ].map(function (item) {
+    var percent = stats.total ? Math.round((item[1] / stats.total) * 100) : 0;
+    return '<div class="status-chart-row"><div class="status-chart-label"><span>' + item[0] +
+      '</span><strong>' + item[1] + '</strong></div><div class="status-chart-track"><span class="' +
+      item[2] + '" style="width:' + percent + '%"></span></div></div>';
+  }).join("");
 
-  for (var i = 0; i < complaintsList.length; i++) {
-    var status = complaintsList[i].status;
-    if (status === "Pending") {
-      pending++;
-    } else if (status === "In Progress") {
-      inProgress++;
-    } else if (status === "Resolved") {
-      resolved++;
-    }
-  }
-
-  document.getElementById("statTotal").textContent = total;
-  document.getElementById("statPending").textContent = pending;
-  document.getElementById("statInProgress").textContent = inProgress;
-  document.getElementById("statResolved").textContent = resolved;
-
-  // Show the 5 most recently added complaints (newest first)
   var tbody = document.getElementById("recentComplaintsBody");
-  tbody.innerHTML = "";
-
-  if (complaintsList.length === 0) {
-    tbody.innerHTML =
-      '<tr><td colspan="6" style="text-align:center; color:#64748b;">No complaints registered yet.</td></tr>';
+  if (!complaintsList.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b;">No complaints registered yet.</td></tr>';
     return;
   }
-
-  var recentList = complaintsList.slice().reverse().slice(0, 5);
-  var rowsHtml = "";
-
-  for (var j = 0; j < recentList.length; j++) {
-    var item = recentList[j];
-    rowsHtml +=
-      "<tr>" +
+  tbody.innerHTML = complaintsList.slice(0, 5).map(function (item) {
+    return "<tr>" +
       '<td class="mono-id">' + escapeHTML(item.id) + "</td>" +
       '<td class="cell-title">' + escapeHTML(item.title) + "</td>" +
       "<td>" + escapeHTML(item.category) + "</td>" +
       "<td>" + escapeHTML(item.location) + "</td>" +
       '<td class="tabular-nums">' + formatDate(item.date) + "</td>" +
-      "<td>" + createStatusBadge(item.status) + "</td>" +
-      "</tr>";
-  }
-
-  tbody.innerHTML = rowsHtml;
+      "<td>" + createStatusBadge(item.status) + "</td></tr>";
+  }).join("");
 }
 
-/**
- * Handles new complaint form submission, validation, ID generation, and storage.
- */
 function handleComplaintSubmit(event) {
   event.preventDefault();
-
-  var studentName = document.getElementById("studentName").value.trim();
-  var usn = document.getElementById("studentUsn").value.trim().toUpperCase();
-  var department = document.getElementById("studentDepartment").value;
-  var category = document.getElementById("complaintCategory").value;
-  var location = document.getElementById("complaintLocation").value.trim();
-  var priority = document.getElementById("complaintPriority").value;
-  var title = document.getElementById("complaintTitle").value.trim();
-  var description = document.getElementById("complaintDescription").value.trim();
-
+  var form = event.currentTarget;
   var errorBox = document.getElementById("registerErrorBox");
   var successBox = document.getElementById("registerSuccessBox");
-
   errorBox.classList.add("hidden");
   successBox.classList.add("hidden");
-
-  // Validate required fields
-  if (
-    !studentName ||
-    !usn ||
-    !department ||
-    !category ||
-    !location ||
-    !priority ||
-    !title ||
-    !description
-  ) {
-    errorBox.textContent = "Please fill in all required fields before submitting your complaint.";
-    errorBox.classList.remove("hidden");
-    return;
-  }
-
-  // Create new complaint object
-  var newId = generateComplaintId();
-  var newComplaint = {
-    id: newId,
-    studentName: studentName,
-    usn: usn,
-    department: department,
-    category: category,
-    location: location,
-    title: title,
-    description: description,
-    priority: priority,
-    status: "Pending",
-    date: getTodayDate(),
-    adminResponse: ""
+  var payload = {
+    category: document.getElementById("complaintCategory").value,
+    location: document.getElementById("complaintLocation").value.trim(),
+    priority: document.getElementById("complaintPriority").value,
+    title: document.getElementById("complaintTitle").value.trim(),
+    description: document.getElementById("complaintDescription").value.trim(),
   };
-
-  // Save to array and localStorage
-  complaintsList.push(newComplaint);
-  saveComplaints(complaintsList);
-
-  // Show success message with generated ID
-  document.getElementById("generatedComplaintId").textContent = newId;
-  document.getElementById("trackNewIdBtn").setAttribute("data-id", newId);
-  document.getElementById("copyNewIdBtn").setAttribute("data-id", newId);
-  successBox.classList.remove("hidden");
-
-  // Reset form and refresh all pages
-  document.getElementById("complaintForm").reset();
-  refreshAllViews();
-  showToast("Complaint " + newId + " submitted successfully!");
+  setFormBusy(form, true);
+  apiRequest("/api/complaints", {method: "POST", body: payload})
+    .then(function (result) {
+      var newComplaint = result.complaint;
+      document.getElementById("generatedComplaintId").textContent = newComplaint.id;
+      document.getElementById("trackNewIdBtn").setAttribute("data-id", newComplaint.id);
+      document.getElementById("copyNewIdBtn").setAttribute("data-id", newComplaint.id);
+      successBox.classList.remove("hidden");
+      form.reset();
+      document.getElementById("studentName").value = currentUser.name;
+      document.getElementById("studentUsn").value = currentUser.usn;
+      document.getElementById("studentDepartment").value = currentUser.department;
+      refreshAllViews().catch(function (error) {
+        showToast(error.message);
+      });
+      showToast("Complaint " + newComplaint.id + " submitted successfully.");
+    })
+    .catch(function (error) {
+      errorBox.textContent = error.message;
+      errorBox.classList.remove("hidden");
+    })
+    .finally(function () {
+      setFormBusy(form, false);
+    });
 }
 
-/**
- * Renders the All Complaints table with search, category filter, and status filter.
- */
 function renderAllComplaints() {
   var searchTerm = document.getElementById("searchInput").value.trim().toLowerCase();
-  var selectedCategory = document.getElementById("filterCategory").value;
-  var selectedStatus = document.getElementById("filterStatus").value;
+  var category = document.getElementById("filterCategory").value;
+  var status = document.getElementById("filterStatus").value;
+  var filtered = complaintsList.filter(function (item) {
+    return (item.id.toLowerCase().includes(searchTerm) || item.title.toLowerCase().includes(searchTerm)) &&
+      (category === "All" || item.category === category) &&
+      (status === "All" || item.status === status);
+  });
 
-  var filteredList = [];
-
-  for (var i = 0; i < complaintsList.length; i++) {
-    var item = complaintsList[i];
-    var matchesSearch =
-      item.id.toLowerCase().indexOf(searchTerm) !== -1 ||
-      item.title.toLowerCase().indexOf(searchTerm) !== -1;
-    var matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
-    var matchesStatus = selectedStatus === "All" || item.status === selectedStatus;
-
-    if (matchesSearch && matchesCategory && matchesStatus) {
-      filteredList.push(item);
-    }
-  }
-
-  // Show newest complaints first
-  filteredList.reverse();
-
-  var tbody = document.getElementById("allComplaintsBody");
+  document.getElementById("complaintsCountText").textContent =
+    "Showing " + filtered.length + " of " + complaintsList.length + " complaints";
   var emptyState = document.getElementById("complaintsEmptyState");
-  var countText = document.getElementById("complaintsCountText");
-
-  countText.textContent = "Showing " + filteredList.length + " of " + complaintsList.length + " complaints";
-
-  if (filteredList.length === 0) {
-    tbody.innerHTML = "";
-    emptyState.classList.remove("hidden");
-    return;
-  }
-
-  emptyState.classList.add("hidden");
-  var rowsHtml = "";
-
-  for (var j = 0; j < filteredList.length; j++) {
-    var c = filteredList[j];
-    rowsHtml +=
-      "<tr>" +
-      '<td class="mono-id">' + escapeHTML(c.id) + "</td>" +
-      "<td>" +
-      escapeHTML(c.studentName) +
-      '<span class="cell-subtext">' + escapeHTML(c.usn) + " · " + escapeHTML(c.department) + "</span>" +
-      "</td>" +
-      "<td>" + escapeHTML(c.category) + "</td>" +
-      '<td class="cell-title">' + escapeHTML(c.title) + "</td>" +
-      "<td>" + escapeHTML(c.location) + "</td>" +
-      '<td class="tabular-nums">' + formatDate(c.date) + "</td>" +
-      "<td>" + createPriorityTag(c.priority) + "</td>" +
-      "<td>" + createStatusBadge(c.status) + "</td>" +
-      '<td><button type="button" class="btn btn-light-blue btn-sm view-details-btn" data-id="' +
-      escapeHTML(c.id) +
-      '">View Details</button></td>' +
-      "</tr>";
-  }
-
-  tbody.innerHTML = rowsHtml;
+  var tbody = document.getElementById("allComplaintsBody");
+  emptyState.classList.toggle("hidden", filtered.length !== 0);
+  tbody.innerHTML = filtered.map(function (item) {
+    return "<tr>" +
+      '<td class="mono-id">' + escapeHTML(item.id) + "</td>" +
+      "<td>" + escapeHTML(item.studentName) +
+      '<span class="cell-subtext">' + escapeHTML(item.usn) + " · " + escapeHTML(item.department) + "</span></td>" +
+      "<td>" + escapeHTML(item.category) + "</td>" +
+      '<td class="cell-title">' + escapeHTML(item.title) + "</td>" +
+      "<td>" + escapeHTML(item.location) + "</td>" +
+      '<td class="tabular-nums">' + formatDate(item.date) + "</td>" +
+      "<td>" + createPriorityTag(item.priority) + "</td>" +
+      "<td>" + createStatusBadge(item.status) + "</td>" +
+      '<td><button type="button" class="btn btn-light-blue btn-sm view-details-btn" data-id="' + escapeHTML(item.id) + '">View Details</button></td></tr>';
+  }).join("");
 }
 
-/**
- * Searches and displays a complaint's status and progression on the Track Complaint page.
- */
+function renderHistory(container, complaint) {
+  if (!complaint.history || complaint.history.length === 0) {
+    container.innerHTML = '<p class="evidence-empty">No status updates or proof images have been posted yet.</p>';
+    return;
+  }
+  container.innerHTML = '<h3 class="card-title">Status updates &amp; proof</h3>' +
+    complaint.history.slice().reverse().map(function (update) {
+      return '<article class="evidence-card">' +
+        '<img src="' + escapeHTML(update.evidenceUrl) + '" alt="Proof for ' + escapeHTML(update.status) + ' update" loading="lazy">' +
+        '<div><h4>' + escapeHTML(update.status) + ' · ' + escapeHTML(formatDateTime(update.updatedAt)) + '</h4>' +
+        '<p>Updated by ' + escapeHTML(update.adminName) + '</p>' +
+        '<p>' + escapeHTML(update.response || "No administrator remarks provided.") + '</p></div></article>';
+    }).join("");
+}
+
 function trackComplaintById(complaintId) {
   var cleanId = String(complaintId || "").trim().toUpperCase();
   var errorBox = document.getElementById("trackErrorBox");
   var resultCard = document.getElementById("trackResultCard");
-
   errorBox.classList.add("hidden");
-
-  if (!cleanId) {
-    resultCard.classList.add("hidden");
-    errorBox.textContent = "Please enter a valid Complaint ID (for example, CMP001).";
-    errorBox.classList.remove("hidden");
-    lastTrackedId = "";
-    return;
-  }
-
   var complaint = findComplaintById(cleanId);
-
-  if (!complaint) {
+  if (!cleanId || !complaint) {
     resultCard.classList.add("hidden");
-    errorBox.textContent =
-      'No complaint found with ID "' + cleanId + '". Please verify the Complaint ID and try again.';
+    errorBox.textContent = cleanId
+      ? "No complaint found with that ID in your account."
+      : "Please enter a valid Complaint ID.";
     errorBox.classList.remove("hidden");
     lastTrackedId = "";
     return;
   }
 
   lastTrackedId = complaint.id;
-
-  // Populate complaint details
   document.getElementById("trackResultId").textContent = complaint.id;
   document.getElementById("trackResultTitle").textContent = complaint.title;
   document.getElementById("trackResultStatusBadge").innerHTML = createStatusBadge(complaint.status);
@@ -529,125 +545,69 @@ function trackComplaintById(complaintId) {
   document.getElementById("trackResultStudent").textContent =
     complaint.studentName + " (" + complaint.usn + " · " + complaint.department + ")";
   document.getElementById("trackResultDescription").textContent = complaint.description;
+  document.getElementById("trackResultAdminResponse").textContent =
+    complaint.adminResponse || "No administrator response posted yet.";
 
-  var adminResponseEl = document.getElementById("trackResultAdminResponse");
-  if (complaint.adminResponse && complaint.adminResponse.trim() !== "") {
-    adminResponseEl.textContent = complaint.adminResponse;
-  } else {
-    adminResponseEl.textContent = "No administrator response posted yet.";
-  }
-
-  // Update Status Stepper: Pending -> In Progress -> Resolved
-  var stepPending = document.getElementById("stepPending");
-  var stepInProgress = document.getElementById("stepInProgress");
-  var stepResolved = document.getElementById("stepResolved");
-
-  stepPending.className = "step-item";
-  stepInProgress.className = "step-item";
-  stepResolved.className = "step-item";
-
-  if (complaint.status === "Pending") {
-    stepPending.classList.add("current");
-  } else if (complaint.status === "In Progress") {
-    stepPending.classList.add("completed");
-    stepInProgress.classList.add("current");
-  } else if (complaint.status === "Resolved") {
-    stepPending.classList.add("completed");
-    stepInProgress.classList.add("completed");
-    stepResolved.classList.add("current", "step-resolved");
-  }
-
+  var steps = ["stepPending", "stepInProgress", "stepResolved"];
+  var activeStep = complaint.status === "Resolved" ? 2 : complaint.status === "In Progress" ? 1 : 0;
+  steps.forEach(function (id, index) {
+    var step = document.getElementById(id);
+    step.className = "step-item";
+    if (index < activeStep) step.classList.add("completed");
+    if (index === activeStep) {
+      step.classList.add("current");
+      if (activeStep === 2) step.classList.add("step-resolved");
+    }
+  });
+  renderHistory(document.getElementById("trackEvidenceHistory"), complaint);
   resultCard.classList.remove("hidden");
 }
 
-/**
- * Renders quick-click Complaint ID buttons on the Track page for fast demonstration.
- */
 function renderQuickTrackChips() {
   var container = document.getElementById("quickTrackChips");
-  if (!container) return;
-
-  var recent = complaintsList.slice().reverse().slice(0, 6);
-  var html = "<span>Quick lookup:</span>";
-
-  for (var i = 0; i < recent.length; i++) {
-    html +=
-      '<button type="button" class="quick-id-btn" data-id="' +
-      escapeHTML(recent[i].id) +
-      '">' +
-      escapeHTML(recent[i].id) +
-      "</button>";
-  }
-
-  container.innerHTML = html;
+  var items = complaintsList.slice(0, 6);
+  container.innerHTML = items.length
+    ? "<span>Recent complaints:</span>" + items.map(function (item) {
+      return '<button type="button" class="quick-id-btn" data-id="' + escapeHTML(item.id) + '">' + escapeHTML(item.id) + "</button>";
+    }).join("")
+    : '<span>No complaints to track yet.</span>';
 }
 
-/**
- * Renders the demonstration Admin Panel table with status filtering.
- */
 function renderAdminPanel() {
-  var statusFilter = document.getElementById("adminStatusFilter").value;
-  var filtered = [];
-
-  for (var i = 0; i < complaintsList.length; i++) {
-    if (statusFilter === "All" || complaintsList[i].status === statusFilter) {
-      filtered.push(complaintsList[i]);
-    }
-  }
-
-  filtered.reverse();
-
-  var tbody = document.getElementById("adminComplaintsBody");
-  var emptyState = document.getElementById("adminEmptyState");
-  var summaryText = document.getElementById("adminSummaryText");
-
-  summaryText.textContent = "Showing " + filtered.length + " complaints (" + statusFilter + ")";
-
-  if (filtered.length === 0) {
-    tbody.innerHTML = "";
-    emptyState.classList.remove("hidden");
-    return;
-  }
-
-  emptyState.classList.add("hidden");
-  var rowsHtml = "";
-
-  for (var j = 0; j < filtered.length; j++) {
-    var c = filtered[j];
-    var responsePreview = c.adminResponse ? escapeHTML(c.adminResponse) : '<span style="color:#64748b;">No response yet</span>';
-
-    rowsHtml +=
-      "<tr>" +
-      '<td class="mono-id">' + escapeHTML(c.id) + "</td>" +
-      "<td>" +
-      escapeHTML(c.studentName) +
-      '<span class="cell-subtext">' + escapeHTML(c.department) + " · " + escapeHTML(c.usn) + "</span>" +
-      "</td>" +
-      "<td>" + escapeHTML(c.category) + "</td>" +
-      '<td class="cell-title">' + escapeHTML(c.title) + "</td>" +
-      "<td>" + escapeHTML(c.location) + "</td>" +
-      "<td>" + createStatusBadge(c.status) + "</td>" +
-      '<td style="max-width:220px; font-size:13px;">' + responsePreview + "</td>" +
-      '<td><button type="button" class="btn btn-primary btn-sm admin-manage-btn" data-id="' +
-      escapeHTML(c.id) +
-      '">Update Status</button></td>' +
-      "</tr>";
-  }
-
-  tbody.innerHTML = rowsHtml;
+  var status = document.getElementById("adminStatusFilter").value;
+  var category = document.getElementById("adminCategoryFilter").value;
+  var search = document.getElementById("adminSearchId").value.trim().toUpperCase();
+  var dateFrom = document.getElementById("adminDateFrom").value;
+  var dateTo = document.getElementById("adminDateTo").value;
+  var filtered = complaintsList.filter(function (item) {
+    return (!search || item.id.toUpperCase().includes(search)) &&
+      (status === "All" || item.status === status) &&
+      (category === "All" || item.category === category) &&
+      (!dateFrom || item.date >= dateFrom) &&
+      (!dateTo || item.date <= dateTo);
+  });
+  document.getElementById("adminSummaryText").textContent =
+    "Showing " + filtered.length + " of " + complaintsList.length + " complaints";
+  document.getElementById("adminEmptyState").classList.toggle("hidden", filtered.length !== 0);
+  document.getElementById("adminComplaintsBody").innerHTML = filtered.map(function (item) {
+    return "<tr>" +
+      '<td class="mono-id">' + escapeHTML(item.id) + "</td>" +
+      "<td>" + escapeHTML(item.studentName) +
+      '<span class="cell-subtext">' + escapeHTML(item.department) + " · " + escapeHTML(item.usn) + "</span></td>" +
+      "<td>" + escapeHTML(item.category) + "</td>" +
+      '<td class="cell-title">' + escapeHTML(item.title) + "</td>" +
+      "<td>" + escapeHTML(item.location) + "</td>" +
+      '<td class="tabular-nums">' + formatDate(item.date) + "</td>" +
+      "<td>" + createStatusBadge(item.status) + "</td>" +
+      '<td style="max-width:220px; font-size:13px;">' + escapeHTML(item.adminResponse || "No response yet") + "</td>" +
+      '<td><button type="button" class="btn btn-primary btn-sm admin-manage-btn" data-id="' + escapeHTML(item.id) + '">Update Status</button></td></tr>';
+  }).join("");
 }
 
-/**
- * Opens the View Complaint Details modal for any complaint ID.
- */
-function openDetailsModal(complaintId) {
-  var complaint = findComplaintById(complaintId);
-  if (!complaint) return;
-
+function renderComplaintDetails(containerId, complaint) {
   document.getElementById("detailsModalId").textContent = complaint.id;
   document.getElementById("detailsModalTitle").textContent = complaint.title;
-  document.getElementById("detailsModalStudent").textContent =
-    complaint.studentName + " (" + complaint.usn + ")";
+  document.getElementById("detailsModalStudent").textContent = complaint.studentName + " (" + complaint.usn + ")";
   document.getElementById("detailsModalDept").textContent = complaint.department;
   document.getElementById("detailsModalCategory").textContent = complaint.category;
   document.getElementById("detailsModalLocation").textContent = complaint.location;
@@ -656,9 +616,16 @@ function openDetailsModal(complaintId) {
   document.getElementById("detailsModalStatus").innerHTML = createStatusBadge(complaint.status);
   document.getElementById("detailsModalDescription").textContent = complaint.description;
   document.getElementById("detailsModalResponse").textContent =
-    complaint.adminResponse ? complaint.adminResponse : "No administrator response posted yet.";
-
+    complaint.adminResponse || "No administrator response posted yet.";
+  document.getElementById("detailsTrackShortcutBtn").classList.toggle("hidden", currentUser.role !== "student");
   document.getElementById("detailsTrackShortcutBtn").setAttribute("data-id", complaint.id);
+  renderHistory(document.getElementById(containerId), complaint);
+}
+
+function openDetailsModal(complaintId) {
+  var complaint = findComplaintById(complaintId);
+  if (!complaint) return;
+  renderComplaintDetails("detailsEvidenceHistory", complaint);
   document.getElementById("detailsModal").classList.remove("hidden");
 }
 
@@ -666,25 +633,19 @@ function closeDetailsModal() {
   document.getElementById("detailsModal").classList.add("hidden");
 }
 
-/**
- * Opens the Admin Update Modal to inspect details, change status, and add a response.
- */
 function openAdminModal(complaintId) {
   var complaint = findComplaintById(complaintId);
-  if (!complaint) return;
-
+  if (!complaint || currentUser.role !== "admin") return;
   activeAdminComplaintId = complaint.id;
-
   document.getElementById("adminModalId").textContent = complaint.id;
   document.getElementById("adminModalTitle").textContent = complaint.title;
   document.getElementById("adminModalMeta").textContent =
     complaint.studentName + " (" + complaint.usn + ", " + complaint.department + ") · " +
     complaint.category + " · " + complaint.location;
   document.getElementById("adminModalDescription").textContent = complaint.description;
-
   document.getElementById("adminModalStatus").value = complaint.status;
-  document.getElementById("adminModalResponse").value = complaint.adminResponse || "";
-
+  document.getElementById("adminModalResponse").value = "";
+  document.getElementById("adminModalProof").value = "";
   document.getElementById("adminModal").classList.remove("hidden");
 }
 
@@ -693,140 +654,233 @@ function closeAdminModal() {
   document.getElementById("adminModal").classList.add("hidden");
 }
 
-/**
- * Saves the updated status and administrator response to localStorage and refreshes all views.
- */
 function handleAdminUpdateSubmit(event) {
   event.preventDefault();
-
-  var complaint = findComplaintById(activeAdminComplaintId);
-  if (!complaint) return;
-
-  var newStatus = document.getElementById("adminModalStatus").value;
-  var newResponse = document.getElementById("adminModalResponse").value.trim();
-
-  complaint.status = newStatus;
-  complaint.adminResponse = newResponse;
-
-  saveComplaints(complaintsList);
-  closeAdminModal();
-  refreshAllViews();
-
-  // If the Track page currently shows this complaint, refresh it immediately
-  if (lastTrackedId && lastTrackedId.toUpperCase() === complaint.id.toUpperCase()) {
-    trackComplaintById(complaint.id);
+  if (!activeAdminComplaintId || currentUser.role !== "admin") return;
+  var form = event.currentTarget;
+  var proof = document.getElementById("adminModalProof").files[0];
+  var remarks = document.getElementById("adminModalResponse").value.trim();
+  if (!remarks) {
+    document.getElementById("adminModalResponse").focus();
+    showToast("Administrator remarks are required for every status update.");
+    return;
+  }
+  if (!proof) {
+    document.getElementById("adminModalProof").focus();
+    showToast("A supporting image is required for every status update.");
+    return;
+  }
+  if (!["image/jpeg", "image/png", "image/webp"].includes(proof.type) || proof.size > 5 * 1024 * 1024) {
+    document.getElementById("adminModalProof").focus();
+    showToast("Choose a JPEG, PNG, or WebP image no larger than 5 MB.");
+    return;
   }
 
-  showToast("Updated " + complaint.id + " status to " + newStatus + ".");
+  var formData = new FormData();
+  formData.append("status", document.getElementById("adminModalStatus").value);
+  formData.append("response", remarks);
+  formData.append("proof", proof);
+  setFormBusy(form, true);
+  apiRequest("/api/complaints/" + encodeURIComponent(activeAdminComplaintId) + "/status", {
+    method: "PATCH",
+    body: formData,
+  }).then(function (result) {
+    var updatedId = result.complaint.id;
+    closeAdminModal();
+    return refreshAllViews().then(function () {
+      if (lastTrackedId && lastTrackedId.toUpperCase() === updatedId.toUpperCase()) {
+        trackComplaintById(updatedId);
+      }
+      showToast("Updated " + updatedId + " with proof.");
+    });
+  }).catch(function (error) {
+    showToast(error.message);
+  }).finally(function () {
+    setFormBusy(form, false);
+  });
 }
 
-/**
- * Refreshes every view in the application after data changes.
- */
-function refreshAllViews() {
+async function refreshNotifications() {
+  if (!currentUser || currentUser.role !== "student") return;
+  var result = await apiRequest("/api/notifications");
+  var unread = result.notifications.filter(function (item) { return !item.readAt; }).length;
+  var count = document.getElementById("notificationCount");
+  count.textContent = unread > 99 ? "99+" : String(unread);
+  count.classList.toggle("hidden", unread === 0);
+  document.getElementById("notificationSummary").textContent =
+    unread + " unread update" + (unread === 1 ? "" : "s");
+  document.getElementById("notificationsList").innerHTML = result.notifications.length
+    ? result.notifications.map(function (item) {
+      return '<article class="notification-item' + (item.readAt ? " is-read" : "") + '">' +
+        '<div class="notification-marker" aria-hidden="true"></div><div class="notification-copy">' +
+        '<h4>' + escapeHTML(item.title) + '</h4><p>' + escapeHTML(item.message) + '</p>' +
+        '<time datetime="' + escapeHTML(item.createdAt) + '">' + escapeHTML(formatDateTime(item.createdAt)) + '</time></div>' +
+        (item.readAt ? "" : '<button type="button" class="btn btn-light-blue btn-sm mark-notification-read" data-id="' +
+          escapeHTML(item.id) + '">Mark read</button>') + '</article>';
+    }).join("")
+    : '<div class="empty-state"><h4>You’re all caught up</h4><p>Complaint progress updates will appear here.</p></div>';
+}
+
+async function handleProfileSubmit(event) {
+  event.preventDefault();
+  var form = event.currentTarget;
+  setFormBusy(form, true);
+  try {
+    var result = await apiRequest("/api/auth/profile", {
+      method: "PATCH",
+      body: {name: document.getElementById("profileName").value.trim()},
+    });
+    currentUser = result.user;
+    document.getElementById("currentUserLabel").textContent =
+      currentUser.name + " · " + (currentUser.role === "admin" ? "Administrator" : "Student");
+    if (currentUser.role === "student") document.getElementById("studentName").value = currentUser.name;
+    document.getElementById("dashboardWelcome").textContent = currentUser.role === "student"
+      ? "Welcome back, " + currentUser.name
+      : "Campus operations overview";
+    showToast("Profile saved.");
+  } catch (error) {
+    showToast(error.message);
+  } finally {
+    setFormBusy(form, false);
+  }
+}
+
+async function refreshAllViews() {
+  var result = await apiRequest("/api/complaints");
+  complaintsList = result.complaints;
   renderDashboard();
   renderAllComplaints();
-  renderAdminPanel();
   renderQuickTrackChips();
+  if (currentUser.role === "admin") renderAdminPanel();
+  if (lastTrackedId) trackComplaintById(lastTrackedId);
+  await refreshNotifications();
 }
 
-/**
- * Sets up all event listeners once the DOM is fully loaded.
- */
-function initApp() {
-  loadComplaints();
-  refreshAllViews();
-
-  // Sidebar navigation clicks
-  var navButtons = document.querySelectorAll(".nav-btn");
-  for (var i = 0; i < navButtons.length; i++) {
-    navButtons[i].addEventListener("click", function () {
-      var targetPage = this.getAttribute("data-page");
-      navigateTo(targetPage);
+function bindEvents() {
+  document.getElementById("studentLoginForm").addEventListener("submit", handleLogin);
+  document.getElementById("adminLoginForm").addEventListener("submit", handleLogin);
+  document.getElementById("studentSignupForm").addEventListener("submit", handleStudentSignup);
+  document.getElementById("studentRoleTab").addEventListener("click", function () { switchRoleTab("student"); });
+  document.getElementById("adminRoleTab").addEventListener("click", function () { switchRoleTab("admin"); });
+  document.querySelectorAll(".password-toggle").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var input = document.getElementById(button.getAttribute("data-target"));
+      var reveal = input.type === "password";
+      input.type = reveal ? "text" : "password";
+      button.textContent = reveal ? "Hide" : "Show";
+      button.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
     });
-  }
+  });
+  document.querySelectorAll(".forgot-password-btn").forEach(function (button) {
+    button.addEventListener("click", function () { openRecovery(""); });
+  });
+  document.getElementById("forgotPasswordForm").addEventListener("submit", handleForgotPasswordSubmit);
+  document.getElementById("resetPasswordForm").addEventListener("submit", handleResetPasswordSubmit);
+  document.getElementById("cancelRecoveryBtn").addEventListener("click", closeRecovery);
+  document.getElementById("showStudentSignupBtn").addEventListener("click", function () {
+    document.getElementById("studentSignupForm").classList.remove("hidden");
+    document.getElementById("studentLoginForm").classList.add("hidden");
+    document.getElementById("showStudentSignupBtn").classList.add("hidden");
+    clearAuthError();
+  });
+  document.getElementById("hideStudentSignupBtn").addEventListener("click", function () {
+    document.getElementById("studentSignupForm").classList.add("hidden");
+    document.getElementById("studentLoginForm").classList.remove("hidden");
+    document.getElementById("showStudentSignupBtn").classList.remove("hidden");
+    clearAuthError();
+  });
+  document.getElementById("logoutBtn").addEventListener("click", handleLogout);
 
-  // Mobile sidebar controls
+  document.querySelectorAll(".nav-btn").forEach(function (button) {
+    button.addEventListener("click", function () {
+      navigateTo(button.getAttribute("data-page"));
+    });
+  });
   document.getElementById("menuToggleBtn").addEventListener("click", openMobileSidebar);
   document.getElementById("closeSidebarBtn").addEventListener("click", closeMobileSidebar);
   document.getElementById("sidebarOverlay").addEventListener("click", closeMobileSidebar);
-
-  // Quick navigation buttons
-  document.getElementById("topbarRegisterBtn").addEventListener("click", function () {
-    navigateTo("register");
-  });
-  document.getElementById("dashRegisterBtn").addEventListener("click", function () {
-    navigateTo("register");
-  });
-  document.getElementById("viewAllFromDashBtn").addEventListener("click", function () {
-    navigateTo("complaints");
-  });
-
-  // Complaint registration form
+  document.getElementById("topbarRegisterBtn").addEventListener("click", function () { navigateTo("register"); });
+  document.getElementById("dashRegisterBtn").addEventListener("click", function () { navigateTo("register"); });
+  document.getElementById("viewAllFromDashBtn").addEventListener("click", function () { navigateTo("complaints"); });
   document.getElementById("complaintForm").addEventListener("submit", handleComplaintSubmit);
 
-  // Success banner actions after registering a complaint
-  document.getElementById("copyNewIdBtn").addEventListener("click", function () {
-    var idToCopy = this.getAttribute("data-id");
-    if (navigator.clipboard && idToCopy) {
-      navigator.clipboard.writeText(idToCopy);
+  document.getElementById("copyNewIdBtn").addEventListener("click", async function () {
+    var id = this.getAttribute("data-id");
+    try {
+      await navigator.clipboard.writeText(id);
+      showToast("Copied Complaint ID: " + id);
+    } catch (_error) {
+      showToast("Complaint ID: " + id);
     }
-    showToast("Copied Complaint ID: " + idToCopy);
   });
-
   document.getElementById("trackNewIdBtn").addEventListener("click", function () {
-    var idToTrack = this.getAttribute("data-id");
-    document.getElementById("trackInput").value = idToTrack;
+    var id = this.getAttribute("data-id");
+    document.getElementById("trackInput").value = id;
     navigateTo("track");
-    trackComplaintById(idToTrack);
+    trackComplaintById(id);
   });
 
-  // Search and filter listeners on All Complaints page
   document.getElementById("searchInput").addEventListener("input", renderAllComplaints);
   document.getElementById("filterCategory").addEventListener("change", renderAllComplaints);
   document.getElementById("filterStatus").addEventListener("change", renderAllComplaints);
-
   document.getElementById("resetFiltersBtn").addEventListener("click", function () {
     document.getElementById("searchInput").value = "";
     document.getElementById("filterCategory").value = "All";
     document.getElementById("filterStatus").value = "All";
     renderAllComplaints();
   });
-
-  // Track Complaint form and quick-lookup buttons
   document.getElementById("trackForm").addEventListener("submit", function (event) {
     event.preventDefault();
-    var enteredId = document.getElementById("trackInput").value;
-    trackComplaintById(enteredId);
+    trackComplaintById(document.getElementById("trackInput").value);
   });
-
   document.getElementById("quickTrackChips").addEventListener("click", function (event) {
-    if (event.target.classList.contains("quick-id-btn")) {
-      var chosenId = event.target.getAttribute("data-id");
-      document.getElementById("trackInput").value = chosenId;
-      trackComplaintById(chosenId);
-    }
+    var button = event.target.closest(".quick-id-btn");
+    if (!button) return;
+    document.getElementById("trackInput").value = button.getAttribute("data-id");
+    trackComplaintById(button.getAttribute("data-id"));
   });
-
-  // Admin status filter
   document.getElementById("adminStatusFilter").addEventListener("change", renderAdminPanel);
-
-  // Event delegation for dynamically rendered table action buttons
+  document.getElementById("adminCategoryFilter").addEventListener("change", renderAdminPanel);
+  document.getElementById("adminSearchId").addEventListener("input", renderAdminPanel);
+  document.getElementById("adminDateFrom").addEventListener("change", renderAdminPanel);
+  document.getElementById("adminDateTo").addEventListener("change", renderAdminPanel);
+  document.getElementById("adminResetFiltersBtn").addEventListener("click", function () {
+    document.getElementById("adminSearchId").value = "";
+    document.getElementById("adminCategoryFilter").value = "All";
+    document.getElementById("adminStatusFilter").value = "All";
+    document.getElementById("adminDateFrom").value = "";
+    document.getElementById("adminDateTo").value = "";
+    renderAdminPanel();
+  });
+  document.getElementById("notificationsList").addEventListener("click", async function (event) {
+    var button = event.target.closest(".mark-notification-read");
+    if (!button) return;
+    try {
+      await apiRequest("/api/notifications/" + encodeURIComponent(button.getAttribute("data-id")) + "/read", {
+        method: "PATCH",
+      });
+      await refreshNotifications();
+    } catch (error) {
+      showToast(error.message);
+    }
+  });
+  document.getElementById("markAllNotificationsReadBtn").addEventListener("click", async function () {
+    try {
+      await apiRequest("/api/notifications/read-all", {method: "POST"});
+      await refreshNotifications();
+    } catch (error) {
+      showToast(error.message);
+    }
+  });
+  document.getElementById("profileForm").addEventListener("submit", handleProfileSubmit);
   document.getElementById("allComplaintsBody").addEventListener("click", function (event) {
-    if (event.target.classList.contains("view-details-btn")) {
-      var id = event.target.getAttribute("data-id");
-      openDetailsModal(id);
-    }
+    var button = event.target.closest(".view-details-btn");
+    if (button) openDetailsModal(button.getAttribute("data-id"));
   });
-
   document.getElementById("adminComplaintsBody").addEventListener("click", function (event) {
-    if (event.target.classList.contains("admin-manage-btn")) {
-      var id = event.target.getAttribute("data-id");
-      openAdminModal(id);
-    }
+    var button = event.target.closest(".admin-manage-btn");
+    if (button) openAdminModal(button.getAttribute("data-id"));
   });
-
-  // Details Modal controls
   document.getElementById("closeDetailsModalBtn").addEventListener("click", closeDetailsModal);
   document.getElementById("closeDetailsFooterBtn").addEventListener("click", closeDetailsModal);
   document.getElementById("detailsTrackShortcutBtn").addEventListener("click", function () {
@@ -836,13 +890,9 @@ function initApp() {
     navigateTo("track");
     trackComplaintById(id);
   });
-
-  // Admin Update Modal controls
   document.getElementById("closeAdminModalBtn").addEventListener("click", closeAdminModal);
   document.getElementById("cancelAdminModalBtn").addEventListener("click", closeAdminModal);
   document.getElementById("adminUpdateForm").addEventListener("submit", handleAdminUpdateSubmit);
-
-  // Close modals if user clicks the dark backdrop
   document.getElementById("detailsModal").addEventListener("click", function (event) {
     if (event.target === this) closeDetailsModal();
   });
@@ -851,5 +901,21 @@ function initApp() {
   });
 }
 
-// Start the application once the HTML document is ready
+async function initApp() {
+  bindEvents();
+  var resetToken = new URLSearchParams(window.location.search).get("reset");
+  if (resetToken) {
+    showSignedOutScreen();
+    openRecovery(resetToken);
+    return;
+  }
+  try {
+    var result = await apiRequest("/api/auth/me");
+    showAuthenticatedApp(result.user);
+  } catch (error) {
+    showSignedOutScreen();
+    if (error.message !== "Please sign in to continue.") showAuthError(error.message);
+  }
+}
+
 document.addEventListener("DOMContentLoaded", initApp);

@@ -19,7 +19,144 @@
     <script src="script.js" defer></script>
   </head>
   <body>
-    <div class="app-layout">
+    <section id="authScreen" class="auth-screen">
+      <header class="auth-header">
+        <div class="brand-lockup">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+              <path d="M6 12v5c3 3 9 3 12 0v-5" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">Smart Campus</div>
+            <div class="brand-tagline">Making Our Campus Better, One Report at a Time.</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="auth-content">
+        <div class="auth-story">
+          <span class="auth-eyebrow">CAMPUS CARE, CONNECTED</span>
+          <h1>A better campus begins with being heard.</h1>
+          <p>One trusted place to report campus issues, follow progress, and see verified updates from your campus team.</p>
+          <div class="auth-points">
+            <span><strong>01</strong> Report issues securely</span>
+            <span><strong>02</strong> Track every update</span>
+            <span><strong>03</strong> See proof of resolution</span>
+          </div>
+          <div class="campus-art" aria-hidden="true">
+            <div class="campus-sun"></div>
+            <div class="campus-building campus-building-back"></div>
+            <div class="campus-building campus-building-main">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="campus-ground"></div>
+          </div>
+        </div>
+        <div class="auth-panel">
+          <div id="authErrorBox" class="alert alert-error hidden" role="alert"></div>
+          <div id="authNoticeBox" class="alert alert-info hidden" role="status"></div>
+          <section class="auth-card" aria-labelledby="authCardTitle">
+            <div class="auth-card-heading">
+              <div class="auth-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                  <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                </svg>
+              </div>
+              <div>
+                <h2 id="authCardTitle">Welcome back</h2>
+                <p id="authCardSubtitle" class="card-subtitle">Sign in to your student account</p>
+              </div>
+            </div>
+            <div class="role-tabs" role="tablist" aria-label="Choose account type">
+              <button type="button" id="studentRoleTab" class="role-tab active" role="tab" aria-selected="true" data-role="student">
+                Student
+              </button>
+              <button type="button" id="adminRoleTab" class="role-tab" role="tab" aria-selected="false" data-role="admin">
+                Admin
+              </button>
+            </div>
+
+            <form id="studentLoginForm" class="auth-form">
+              <label class="form-label" for="studentLoginEmail">College email</label>
+              <input id="studentLoginEmail" name="email" class="form-control" type="email" autocomplete="username" placeholder="you@university.edu" required />
+              <label class="form-label" for="studentLoginPassword">Password</label>
+              <div class="password-field">
+                <input id="studentLoginPassword" name="password" class="form-control" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+                <button class="password-toggle" type="button" data-target="studentLoginPassword" aria-label="Show password">Show</button>
+              </div>
+              <button type="button" class="forgot-password-btn auth-inline-link">Forgot password?</button>
+              <button type="submit" class="btn btn-primary auth-submit">Sign in as student</button>
+            </form>
+            <form id="adminLoginForm" class="auth-form hidden">
+              <label class="form-label" for="adminLoginEmail">Administrator email</label>
+              <input id="adminLoginEmail" name="email" class="form-control" type="email" autocomplete="username" placeholder="admin@university.edu" required />
+              <label class="form-label" for="adminLoginPassword">Password</label>
+              <div class="password-field">
+                <input id="adminLoginPassword" name="password" class="form-control" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+                <button class="password-toggle" type="button" data-target="adminLoginPassword" aria-label="Show password">Show</button>
+              </div>
+              <button type="button" class="forgot-password-btn auth-inline-link">Forgot password?</button>
+              <button type="submit" class="btn btn-primary auth-submit">Sign in as admin</button>
+              <p class="auth-note">Administrator accounts are provisioned by the system operator.</p>
+            </form>
+
+            <button type="button" id="showStudentSignupBtn" class="auth-text-button">New student? Create an account</button>
+            <form id="studentSignupForm" class="auth-form hidden">
+              <div class="auth-form-divider">Create student account</div>
+              <label class="form-label" for="signupName">Full name</label>
+              <input id="signupName" name="name" class="form-control" autocomplete="name" maxlength="100" required />
+              <label class="form-label" for="signupEmail">College email</label>
+              <input id="signupEmail" name="email" class="form-control" type="email" autocomplete="email" required />
+              <label class="form-label" for="signupUsn">USN / Student ID</label>
+              <input id="signupUsn" name="usn" class="form-control" maxlength="32" required />
+              <label class="form-label" for="signupDepartment">Department</label>
+              <select id="signupDepartment" name="department" class="form-control" required>
+                <option value="">Select department</option>
+                <option value="CSE">CSE</option>
+                <option value="ISE">ISE</option>
+                <option value="AIML">AIML</option>
+                <option value="ECE">ECE</option>
+                <option value="EEE">EEE</option>
+                <option value="Mechanical">Mechanical</option>
+                <option value="Civil">Civil</option>
+                <option value="Other">Other</option>
+              </select>
+              <label class="form-label" for="signupPassword">Password (at least 12 characters)</label>
+              <input id="signupPassword" name="password" class="form-control" type="password" minlength="12" autocomplete="new-password" required />
+              <label class="form-label" for="signupPasswordConfirm">Confirm password</label>
+              <input id="signupPasswordConfirm" class="form-control" type="password" minlength="12" autocomplete="new-password" required />
+              <button type="submit" class="btn btn-primary auth-submit">Create student account</button>
+              <button type="button" id="hideStudentSignupBtn" class="auth-text-button">Back to sign in</button>
+            </form>
+
+            <section id="authRecoveryPanel" class="auth-recovery hidden" aria-live="polite">
+              <form id="forgotPasswordForm" class="auth-form">
+                <h3>Reset your password</h3>
+                <p class="card-subtitle">Enter your account email and we’ll send a secure reset link.</p>
+                <label class="form-label" for="recoveryEmail">Email address</label>
+                <input id="recoveryEmail" name="email" class="form-control" type="email" autocomplete="email" required />
+                <button type="submit" class="btn btn-primary auth-submit">Send reset link</button>
+              </form>
+              <form id="resetPasswordForm" class="auth-form hidden">
+                <h3>Choose a new password</h3>
+                <label class="form-label" for="resetPassword">New password (at least 12 characters)</label>
+                <input id="resetPassword" name="password" class="form-control" type="password" minlength="12" autocomplete="new-password" required />
+                <label class="form-label" for="resetPasswordConfirm">Confirm new password</label>
+                <input id="resetPasswordConfirm" class="form-control" type="password" minlength="12" autocomplete="new-password" required />
+                <button type="submit" class="btn btn-primary auth-submit">Update password</button>
+              </form>
+              <button type="button" id="cancelRecoveryBtn" class="auth-text-button">Back to sign in</button>
+            </section>
+          </section>
+          <p class="auth-security-note">Secure access · Your complaint details are visible only to you and authorized campus administrators</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="appLayout" class="app-layout hidden">
       <!-- Mobile Overlay -->
       <div id="sidebarOverlay" class="sidebar-overlay"></div>
 
@@ -77,7 +214,7 @@
               <line x1="9" y1="12" x2="15" y2="12" />
               <line x1="9" y1="16" x2="13" y2="16" />
             </svg>
-            <span>All Complaints</span>
+            <span id="complaintsNavLabel">My Complaints</span>
           </button>
 
           <button type="button" class="nav-btn" data-page="track">
@@ -86,6 +223,23 @@
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
             <span>Track Complaint</span>
+          </button>
+
+          <button type="button" class="nav-btn" data-page="notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+              <path d="M10 21h4" />
+            </svg>
+            <span>Notifications</span>
+            <span id="notificationCount" class="nav-count hidden">0</span>
+          </button>
+
+          <button type="button" class="nav-btn" data-page="profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M5 21a7 7 0 0 1 14 0" />
+            </svg>
+            <span>Profile</span>
           </button>
 
           <button type="button" class="nav-btn" data-page="admin">
@@ -107,7 +261,7 @@
 
         <div class="sidebar-footer">
           <strong>College Complaint Portal</strong>
-          <span>Data saved in browser localStorage</span>
+          <span>Secure, role-based complaint tracking</span>
         </div>
       </aside>
 
@@ -136,13 +290,17 @@
             </div>
           </div>
 
-          <button type="button" id="topbarRegisterBtn" class="btn btn-primary">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-            <span>Register New Complaint</span>
-          </button>
+          <div class="topbar-account">
+            <span id="currentUserLabel" class="user-label"></span>
+            <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">Log out</button>
+            <button type="button" id="topbarRegisterBtn" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <span>Register New Complaint</span>
+            </button>
+          </div>
         </header>
 
         <!-- Main Page Views -->
@@ -153,7 +311,7 @@
           <section id="page-dashboard" class="page-section active">
             <div class="hero-banner">
               <div>
-                <h2>Smart Campus – College Complaint Management System</h2>
+                <h2 id="dashboardWelcome">Smart Campus – College Complaint Management System</h2>
                 <p>
                   Making Our Campus Better, One Report at a Time. Report Wi-Fi, classroom,
                   electrical, lab equipment, or washroom issues and track their resolution in real time.
@@ -226,12 +384,22 @@
               </div>
             </div>
 
+            <section id="adminDashboardChart" class="card admin-chart-card hidden" aria-labelledby="adminChartTitle">
+              <div class="card-header">
+                <div>
+                  <h3 id="adminChartTitle" class="card-title">Complaint status overview</h3>
+                  <p class="card-subtitle">Live distribution from the existing complaint records</p>
+                </div>
+              </div>
+              <div id="adminStatusChart" class="status-chart" role="img" aria-label="Complaint distribution by status"></div>
+            </section>
+
             <!-- Recently Submitted Complaints Table -->
             <div class="card">
               <div class="card-header">
                 <div>
                   <h3 class="card-title">Recently Submitted Complaints</h3>
-                  <p class="card-subtitle">Latest 5 reports logged across the campus</p>
+                  <p class="card-subtitle">                  Latest 5 reports</p>
                 </div>
                 <button type="button" id="viewAllFromDashBtn" class="btn btn-light-blue btn-sm">
                   View All Complaints
@@ -491,7 +659,7 @@
                 <div>
                   <h3 class="card-title">Track Your Complaint Status</h3>
                   <p class="card-subtitle">
-                    Enter your Complaint ID (for example, CMP001) to view live progress and administrator updates.
+                    Follow your complaint updates and view supporting evidence.
                   </p>
                 </div>
               </div>
@@ -502,7 +670,7 @@
                     type="text"
                     id="trackInput"
                     class="form-control"
-                    placeholder="Enter Complaint ID (e.g., CMP001)"
+                    placeholder="Enter Complaint ID (e.g., CMP000001)"
                     aria-label="Enter Complaint ID"
                   />
                   <button type="submit" class="btn btn-primary">Track Status</button>
@@ -517,7 +685,7 @@
             <div id="trackResultCard" class="card hidden">
               <div class="card-header">
                 <div>
-                  <div class="mono-id" id="trackResultId" style="font-size: 14px;">CMP001</div>
+                  <div class="mono-id" id="trackResultId" style="font-size: 14px;">CMP000001</div>
                   <h3 class="card-title" id="trackResultTitle" style="margin-top: 2px;">Complaint Title</h3>
                 </div>
                 <div id="trackResultStatusBadge"></div>
@@ -582,6 +750,7 @@
                 <div class="detail-label" style="color: var(--blue-primary);">Administrator Response</div>
                 <p id="trackResultAdminResponse" style="color: var(--text-primary);">-</p>
               </div>
+              <div id="trackEvidenceHistory" class="evidence-history"></div>
             </div>
           </section>
 
@@ -591,10 +760,9 @@
           <section id="page-admin" class="page-section">
             <div class="alert alert-info">
               <div>
-                <strong>Demonstration Admin Interface</strong>
+                <strong>Administrator workspace</strong>
                 <p style="margin-top: 2px;">
-                  This academic prototype opens the Admin Panel directly without login authentication.
-                  Changes made here update localStorage, Dashboard statistics, and Track Complaint pages immediately.
+                  Review each report and attach a supporting image with every status update.
                 </p>
               </div>
             </div>
@@ -606,17 +774,29 @@
                   <p id="adminSummaryText" class="card-subtitle">Showing all complaints</p>
                 </div>
 
-                <div style="display: flex; align-items: center; gap: 10px;">
-                  <label for="adminStatusFilter" class="form-label" style="white-space: nowrap;">
-                    Filter by Status:
-                  </label>
-                  <select id="adminStatusFilter" class="form-control" style="width: auto; min-width: 160px;">
-                    <option value="All">All Statuses</option>
-                    <option value="Pending">Pending</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Resolved">Resolved</option>
-                  </select>
-                </div>
+              </div>
+
+              <div class="admin-filters">
+                <input id="adminSearchId" class="form-control" type="search" placeholder="Search complaint ID" aria-label="Search by complaint ID" />
+                <select id="adminCategoryFilter" class="form-control" aria-label="Filter by category">
+                  <option value="All">All Categories</option>
+                  <option value="Internet / Wi-Fi">Internet / Wi-Fi</option>
+                  <option value="Classroom Maintenance">Classroom Maintenance</option>
+                  <option value="Electrical Issues">Electrical Issues</option>
+                  <option value="Laboratory Equipment">Laboratory Equipment</option>
+                  <option value="Washroom Maintenance">Washroom Maintenance</option>
+                  <option value="Drinking Water">Drinking Water</option>
+                  <option value="Other">Other</option>
+                </select>
+                <select id="adminStatusFilter" class="form-control" aria-label="Filter by status">
+                  <option value="All">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+                <label class="date-filter">From <input id="adminDateFrom" class="form-control" type="date" aria-label="Filter complaints from date" /></label>
+                <label class="date-filter">To <input id="adminDateTo" class="form-control" type="date" aria-label="Filter complaints to date" /></label>
+                <button type="button" id="adminResetFiltersBtn" class="btn btn-secondary">Reset filters</button>
               </div>
 
               <div class="table-responsive">
@@ -628,6 +808,7 @@
                       <th>Category</th>
                       <th>Title</th>
                       <th>Location</th>
+                      <th>Submitted</th>
                       <th>Current Status</th>
                       <th>Admin Response</th>
                       <th>Action</th>
@@ -644,8 +825,57 @@
             </div>
           </section>
 
+          <section id="page-notifications" class="page-section">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Notifications</h3>
+                  <p id="notificationSummary" class="card-subtitle">Updates to your complaints</p>
+                </div>
+                <button type="button" id="markAllNotificationsReadBtn" class="btn btn-secondary btn-sm">Mark all as read</button>
+              </div>
+              <div id="notificationsList" class="notification-list"></div>
+            </div>
+          </section>
+
+          <section id="page-profile" class="page-section">
+            <div class="card profile-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Your profile</h3>
+                  <p class="card-subtitle">Manage the name shown on your Smart Campus account</p>
+                </div>
+              </div>
+              <form id="profileForm" class="profile-form">
+                <div class="form-group">
+                  <label class="form-label" for="profileName">Full name</label>
+                  <input id="profileName" class="form-control" maxlength="100" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profileEmail">Account email</label>
+                  <input id="profileEmail" class="form-control" type="email" readonly />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profileRole">Account type</label>
+                  <input id="profileRole" class="form-control" readonly />
+                </div>
+                <div id="profileStudentDetails" class="form-group">
+                  <label class="form-label" for="profileStudentId">USN / Student ID</label>
+                  <input id="profileStudentId" class="form-control" readonly />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profileDepartment">Department</label>
+                  <input id="profileDepartment" class="form-control" readonly />
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Save profile</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
           <!-- =====================================
-               6. ABOUT VIEW
+               ABOUT VIEW
                ===================================== -->
           <section id="page-about" class="page-section">
             <div class="card">
@@ -712,7 +942,7 @@
                 <div class="workflow-step">
                   <span class="workflow-num">Step 2</span>
                   <h4>Auto-Generate ID</h4>
-                  <p>System assigns a unique ID (such as CMP006) and saves the report in localStorage.</p>
+                  <p>System securely stores your report and assigns a unique complaint ID.</p>
                 </div>
                 <div class="workflow-step">
                   <span class="workflow-num">Step 3</span>
@@ -738,7 +968,7 @@
       <div class="modal-dialog">
         <div class="modal-header">
           <div>
-            <span id="detailsModalId" class="mono-id">CMP001</span>
+            <span id="detailsModalId" class="mono-id">CMP000001</span>
             <h3 id="detailsModalTitle" class="modal-title">Complaint Details</h3>
           </div>
           <button type="button" id="closeDetailsModalBtn" class="modal-close-btn" aria-label="Close modal">
@@ -785,6 +1015,7 @@
           <div class="detail-label" style="color: var(--blue-primary);">Administrator Response</div>
           <p id="detailsModalResponse" style="color: var(--text-primary);">-</p>
         </div>
+        <div id="detailsEvidenceHistory" class="evidence-history"></div>
 
         <div class="form-actions" style="justify-content: flex-end; margin-top: 16px;">
           <button type="button" id="detailsTrackShortcutBtn" class="btn btn-light-blue" data-id="">
@@ -802,7 +1033,7 @@
       <div class="modal-dialog">
         <div class="modal-header">
           <div>
-            <span id="adminModalId" class="mono-id">CMP001</span>
+            <span id="adminModalId" class="mono-id">CMP000001</span>
             <h3 id="adminModalTitle" class="modal-title">Update Complaint</h3>
           </div>
           <button type="button" id="closeAdminModalBtn" class="modal-close-btn" aria-label="Close modal">
@@ -828,12 +1059,20 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="adminModalResponse">Administrator Response</label>
+            <label class="form-label" for="adminModalResponse">Administrator Remarks <span class="required-star">*</span></label>
             <textarea
               id="adminModalResponse"
               class="form-control"
-              placeholder="Write an update or resolution note for the student..."
+              placeholder="Explain the work completed or next steps for the student..."
+              maxlength="2000"
+              required
             ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="adminModalProof">Supporting image <span class="required-star">*</span></label>
+            <input id="adminModalProof" class="form-control" type="file" accept="image/jpeg,image/png,image/webp" required />
+            <p class="field-help">Upload one JPEG, PNG, or WebP image (maximum 5 MB) for every status update.</p>
           </div>
 
           <div class="form-actions" style="justify-content: flex-end;">
