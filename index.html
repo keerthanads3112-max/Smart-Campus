@@ -81,9 +81,13 @@
 
             <form id="studentLoginForm" class="auth-form">
               <label class="form-label" for="studentLoginEmail">College email</label>
-              <input id="studentLoginEmail" name="email" class="form-control" type="email" autocomplete="username" placeholder="you@university.edu" required />
+              <div class="input-icon-field">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+                <input id="studentLoginEmail" name="email" class="form-control" type="email" autocomplete="username" placeholder="you@university.edu" required />
+              </div>
               <label class="form-label" for="studentLoginPassword">Password</label>
               <div class="password-field">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 1 1 8 0v3" /></svg>
                 <input id="studentLoginPassword" name="password" class="form-control" type="password" autocomplete="current-password" placeholder="Enter your password" required />
                 <button class="password-toggle" type="button" data-target="studentLoginPassword" aria-label="Show password">Show</button>
               </div>
@@ -92,9 +96,13 @@
             </form>
             <form id="adminLoginForm" class="auth-form hidden">
               <label class="form-label" for="adminLoginEmail">Administrator email</label>
-              <input id="adminLoginEmail" name="email" class="form-control" type="email" autocomplete="username" placeholder="admin@university.edu" required />
+              <div class="input-icon-field">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+                <input id="adminLoginEmail" name="email" class="form-control" type="email" autocomplete="username" placeholder="admin@university.edu" required />
+              </div>
               <label class="form-label" for="adminLoginPassword">Password</label>
               <div class="password-field">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 1 1 8 0v3" /></svg>
                 <input id="adminLoginPassword" name="password" class="form-control" type="password" autocomplete="current-password" placeholder="Enter your password" required />
                 <button class="password-toggle" type="button" data-target="adminLoginPassword" aria-label="Show password">Show</button>
               </div>
@@ -189,7 +197,7 @@
         </div>
 
         <nav class="sidebar-nav" aria-label="Main Navigation">
-          <button type="button" class="nav-btn active" data-page="dashboard">
+          <button type="button" class="nav-btn active" data-page="dashboard" aria-label="Dashboard" title="Dashboard">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="7" height="9" rx="1" />
               <rect x="14" y="3" width="7" height="5" rx="1" />
@@ -199,7 +207,7 @@
             <span>Dashboard</span>
           </button>
 
-          <button type="button" class="nav-btn" data-page="register">
+          <button type="button" class="nav-btn" data-page="register" aria-label="Register complaint" title="Register complaint">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 20h9" />
               <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z" />
@@ -207,7 +215,7 @@
             <span>Register Complaint</span>
           </button>
 
-          <button type="button" class="nav-btn" data-page="complaints">
+          <button type="button" class="nav-btn" data-page="complaints" aria-label="My complaints" title="My complaints">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
               <rect x="9" y="3" width="6" height="4" rx="1" />
@@ -217,7 +225,7 @@
             <span id="complaintsNavLabel">My Complaints</span>
           </button>
 
-          <button type="button" class="nav-btn" data-page="track">
+          <button type="button" class="nav-btn" data-page="track" aria-label="Track complaint" title="Track complaint">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -225,7 +233,7 @@
             <span>Track Complaint</span>
           </button>
 
-          <button type="button" class="nav-btn" data-page="notifications">
+          <button type="button" class="nav-btn" data-page="notifications" aria-label="Notifications" title="Notifications">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
               <path d="M10 21h4" />
@@ -234,7 +242,7 @@
             <span id="notificationCount" class="nav-count hidden">0</span>
           </button>
 
-          <button type="button" class="nav-btn" data-page="profile">
+          <button type="button" class="nav-btn" data-page="profile" aria-label="Profile" title="Profile">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="8" r="4" />
               <path d="M5 21a7 7 0 0 1 14 0" />
@@ -242,14 +250,14 @@
             <span>Profile</span>
           </button>
 
-          <button type="button" class="nav-btn" data-page="admin">
+          <button type="button" class="nav-btn" data-page="admin" aria-label="Admin panel" title="Admin panel">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
             </svg>
             <span>Admin Panel</span>
           </button>
 
-          <button type="button" class="nav-btn" data-page="about">
+          <button type="button" class="nav-btn" data-page="about" aria-label="About Smart Campus" title="About Smart Campus">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="16" x2="12" y2="12" />
@@ -274,7 +282,7 @@
               type="button"
               id="menuToggleBtn"
               class="menu-toggle-btn"
-              aria-label="Open navigation menu"
+              aria-label="Collapse sidebar"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="3" y1="6" x2="21" y2="6" />
@@ -282,17 +290,47 @@
                 <line x1="3" y1="18" x2="21" y2="18" />
               </svg>
             </button>
-            <div>
+            <div class="topbar-heading">
+              <nav class="breadcrumbs" aria-label="Breadcrumb">
+                <span>Workspace</span>
+                <svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="m6 3 5 5-5 5" /></svg>
+                <strong id="breadcrumbCurrent">Dashboard</strong>
+              </nav>
               <h1 id="pageTitle" class="page-title">Dashboard</h1>
-              <p id="pageSubtitle" class="page-subtitle">
-                Overview of campus complaints and resolution progress
-              </p>
+              <p id="pageSubtitle" class="page-subtitle">Overview of campus complaints and resolution progress</p>
             </div>
           </div>
 
-          <div class="topbar-account">
-            <span id="currentUserLabel" class="user-label"></span>
-            <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">Log out</button>
+          <div class="topbar-tools">
+            <label class="global-search">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m16 16 4 4" /></svg>
+              <input id="globalSearchInput" type="search" placeholder="Search complaints..." aria-label="Search complaints" />
+              <kbd>Enter</kbd>
+            </label>
+            <button type="button" id="topbarNotificationBtn" class="icon-button hidden" aria-label="Open notifications">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg>
+              <span id="topbarNotificationCount" class="topbar-notification-count hidden">0</span>
+            </button>
+            <div id="accountDropdown" class="account-dropdown">
+              <button type="button" id="accountMenuToggle" class="account-menu-trigger" aria-haspopup="true" aria-expanded="false">
+                <span id="currentUserAvatar" class="profile-avatar" aria-hidden="true">SC</span>
+                <span class="account-menu-copy">
+                  <span id="currentUserLabel" class="user-label"></span>
+                  <span class="account-menu-caption">Account settings</span>
+                </span>
+                <svg class="account-chevron" aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="m3 6 5 5 5-5" /></svg>
+              </button>
+              <div id="accountMenu" class="account-menu hidden" role="menu">
+                <button type="button" id="openProfileBtn" class="account-menu-item" role="menuitem">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" /><path d="M5 21a7 7 0 0 1 14 0" /></svg>
+                  Your profile
+                </button>
+                <button type="button" id="logoutBtn" class="account-menu-item" role="menuitem">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5" /><path d="M15 12H3" /><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></svg>
+                  Log out
+                </button>
+              </div>
+            </div>
             <button type="button" id="topbarRegisterBtn" class="btn btn-primary">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19" />
@@ -309,21 +347,34 @@
                1. DASHBOARD VIEW
                ===================================== -->
           <section id="page-dashboard" class="page-section active">
-            <div class="hero-banner">
-              <div>
+            <div class="dashboard-welcome">
+              <div class="welcome-copy">
+                <div class="welcome-meta">
+                  <span class="welcome-indicator"></span>
+                  <span>Campus operations</span>
+                  <span class="welcome-meta-divider">·</span>
+                  <time id="dashboardDate"></time>
+                </div>
                 <h2 id="dashboardWelcome">Smart Campus – College Complaint Management System</h2>
-                <p>
-                  Making Our Campus Better, One Report at a Time. Report Wi-Fi, classroom,
-                  electrical, lab equipment, or washroom issues and track their resolution in real time.
-                </p>
+                <p id="dashboardIntro">Your campus reports, progress, and updates in one place.</p>
+                <div class="welcome-actions">
+                  <button type="button" id="dashRegisterBtn" class="btn btn-primary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                    <span>Submit a complaint</span>
+                  </button>
+                  <button type="button" id="adminDashQueueBtn" class="btn btn-welcome-secondary hidden">
+                    Review complaint queue
+                  </button>
+                </div>
               </div>
-              <button type="button" id="dashRegisterBtn" class="btn btn-primary">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="12" y1="5" x2="12" y2="19" />
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-                <span>Register New Complaint</span>
-              </button>
+              <div class="welcome-art" aria-hidden="true">
+                <div class="welcome-art-orbit"></div>
+                <div class="welcome-art-building welcome-art-building-back"></div>
+                <div class="welcome-art-building welcome-art-building-front">
+                  <i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+                <div class="welcome-art-card"><span></span><span></span><strong>Campus care</strong></div>
+              </div>
             </div>
 
             <!-- Statistics Cards -->
@@ -382,6 +433,16 @@
                   </svg>
                 </div>
               </div>
+              <div id="statHighPriorityCard" class="stat-card stat-card-high hidden">
+                <div>
+                  <div class="stat-label">High priority</div>
+                  <div id="statHighPriority" class="stat-value">0</div>
+                  <div class="stat-hint">Requires attention</div>
+                </div>
+                <div class="stat-icon stat-icon-high" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 10 18H2L12 3Z" /><path d="M12 9v5m0 3h.01" /></svg>
+                </div>
+              </div>
             </div>
 
             <section id="adminDashboardChart" class="card admin-chart-card hidden" aria-labelledby="adminChartTitle">
@@ -391,7 +452,56 @@
                   <p class="card-subtitle">Live distribution from the existing complaint records</p>
                 </div>
               </div>
-              <div id="adminStatusChart" class="status-chart" role="img" aria-label="Complaint distribution by status"></div>
+              <div class="analytics-grid">
+                <section class="analytics-card" aria-label="Complaints by status">
+                  <h4>Status</h4>
+                  <div id="adminStatusChart" class="status-chart" role="img" aria-label="Complaint distribution by status"></div>
+                </section>
+                <section class="analytics-card" aria-label="Complaints by category">
+                  <h4>By category</h4>
+                  <div id="adminCategoryChart" class="status-chart" role="img" aria-label="Complaint distribution by category"></div>
+                </section>
+                <section class="analytics-card" aria-label="Complaints by department">
+                  <h4>By department</h4>
+                  <div id="adminDepartmentChart" class="status-chart" role="img" aria-label="Complaint distribution by department"></div>
+                </section>
+                <section class="analytics-card analytics-trend-card" aria-label="Complaint trend over the last six months">
+                  <h4>Six-month trend</h4>
+                  <div id="adminTrendChart" class="trend-chart" role="img" aria-label="Complaint submissions by month"></div>
+                </section>
+              </div>
+            </section>
+
+            <section id="studentQuickActions" class="quick-actions-section">
+              <div class="section-heading">
+                <div>
+                  <span class="section-eyebrow">YOUR SHORTCUTS</span>
+                  <h3>Quick actions</h3>
+                </div>
+                <span class="section-heading-note">Pick up where you left off</span>
+              </div>
+              <div class="quick-action-grid">
+                <button type="button" id="quickSubmitComplaint" class="quick-action quick-action-primary">
+                  <span class="quick-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></span>
+                  <span><strong>Submit a report</strong><small>Tell us what needs attention</small></span>
+                  <svg class="quick-action-arrow" viewBox="0 0 20 20" fill="none"><path d="M4 10h12m-5-5 5 5-5 5" /></svg>
+                </button>
+                <button type="button" id="quickViewHistory" class="quick-action">
+                  <span class="quick-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v15H4z" /><path d="M8 3v4m8-4v4M8 11h8m-8 4h5" /></svg></span>
+                  <span><strong>Complaint history</strong><small>Review every submitted report</small></span>
+                  <svg class="quick-action-arrow" viewBox="0 0 20 20" fill="none"><path d="M4 10h12m-5-5 5 5-5 5" /></svg>
+                </button>
+                <button type="button" id="quickViewPending" class="quick-action">
+                  <span class="quick-action-icon quick-action-icon-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></span>
+                  <span><strong>Track pending</strong><small>See reports awaiting action</small></span>
+                  <svg class="quick-action-arrow" viewBox="0 0 20 20" fill="none"><path d="M4 10h12m-5-5 5 5-5 5" /></svg>
+                </button>
+                <button type="button" id="quickViewResolved" class="quick-action">
+                  <span class="quick-action-icon quick-action-icon-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /><circle cx="12" cy="12" r="10" /></svg></span>
+                  <span><strong>Resolved reports</strong><small>See what has been completed</small></span>
+                  <svg class="quick-action-arrow" viewBox="0 0 20 20" fill="none"><path d="M4 10h12m-5-5 5 5-5 5" /></svg>
+                </button>
+              </div>
             </section>
 
             <!-- Recently Submitted Complaints Table -->
@@ -416,12 +526,24 @@
                       <th>Location</th>
                       <th>Date</th>
                       <th>Current Status</th>
+                      <th>Action</th>
                     </tr>
                   </thead>
                   <tbody id="recentComplaintsBody"></tbody>
                 </table>
               </div>
             </div>
+
+            <section class="card activity-card">
+              <div class="card-header">
+                <div>
+                  <span class="section-eyebrow">LIVE UPDATES</span>
+                  <h3 class="card-title">Recent activity</h3>
+                  <p class="card-subtitle">A timeline of reports and status changes</p>
+                </div>
+              </div>
+              <div id="recentActivityList" class="activity-timeline"></div>
+            </section>
           </section>
 
           <!-- =====================================
@@ -508,7 +630,37 @@
                     <label class="form-label" for="complaintCategory">
                       Complaint Category <span class="required-star">*</span>
                     </label>
-                    <select id="complaintCategory" class="form-control" required>
+                    <div class="choice-grid choice-grid-category" role="group" aria-label="Choose a complaint category">
+                      <button type="button" class="choice-card" data-select-id="complaintCategory" data-value="Internet / Wi-Fi" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9a11 11 0 0 1 14 0M8 12a6.5 6.5 0 0 1 8 0m-5 3a2 2 0 0 1 2 0m-1 4h.01" /></svg>
+                        <span>Internet / Wi-Fi</span>
+                      </button>
+                      <button type="button" class="choice-card" data-select-id="complaintCategory" data-value="Classroom Maintenance" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" /></svg>
+                        <span>Classroom</span>
+                      </button>
+                      <button type="button" class="choice-card" data-select-id="complaintCategory" data-value="Electrical Issues" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h8l-1 8 11-13h-8l1-7Z" /></svg>
+                        <span>Electrical</span>
+                      </button>
+                      <button type="button" class="choice-card" data-select-id="complaintCategory" data-value="Laboratory Equipment" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v7l-5.5 9A1.3 1.3 0 0 0 5.6 21h12.8a1.3 1.3 0 0 0 1.1-2l-5.5-9V3m-6 11h9" /></svg>
+                        <span>Lab equipment</span>
+                      </button>
+                      <button type="button" class="choice-card" data-select-id="complaintCategory" data-value="Washroom Maintenance" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-2 9H5L3 4Zm2 9v7m14-7v7M8 17h8" /><path d="M7 4V2m5 2V2m5 2V2" /></svg>
+                        <span>Washroom</span>
+                      </button>
+                      <button type="button" class="choice-card" data-select-id="complaintCategory" data-value="Drinking Water" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-4-7-13-7-13S5 11 5 15a7 7 0 0 0 7 7Z" /><path d="M9 16a3 3 0 0 0 3 3" /></svg>
+                        <span>Drinking water</span>
+                      </button>
+                      <button type="button" class="choice-card" data-select-id="complaintCategory" data-value="Other" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-8h.01" /></svg>
+                        <span>Other issue</span>
+                      </button>
+                    </div>
+                    <select id="complaintCategory" class="form-control choice-source" aria-label="Complaint category" required>
                       <option value="">-- Select Category --</option>
                       <option value="Internet / Wi-Fi">Internet / Wi-Fi</option>
                       <option value="Classroom Maintenance">Classroom Maintenance</option>
@@ -537,7 +689,18 @@
                     <label class="form-label" for="complaintPriority">
                       Priority <span class="required-star">*</span>
                     </label>
-                    <select id="complaintPriority" class="form-control" required>
+                    <div class="choice-grid choice-grid-priority" role="group" aria-label="Choose complaint priority">
+                      <button type="button" class="choice-card priority-choice" data-select-id="complaintPriority" data-value="Low" aria-pressed="false">
+                        <span class="priority-choice-dot priority-dot-low"></span><span><strong>Low</strong><small>Routine request</small></span>
+                      </button>
+                      <button type="button" class="choice-card priority-choice" data-select-id="complaintPriority" data-value="Medium" aria-pressed="false">
+                        <span class="priority-choice-dot priority-dot-medium"></span><span><strong>Medium</strong><small>Needs attention</small></span>
+                      </button>
+                      <button type="button" class="choice-card priority-choice" data-select-id="complaintPriority" data-value="High" aria-pressed="false">
+                        <span class="priority-choice-dot priority-dot-high"></span><span><strong>High</strong><small>Urgent issue</small></span>
+                      </button>
+                    </div>
+                    <select id="complaintPriority" class="form-control choice-source" aria-label="Complaint priority" required>
                       <option value="Low">Low</option>
                       <option value="Medium" selected>Medium</option>
                       <option value="High">High</option>
@@ -564,9 +727,11 @@
                     <textarea
                       id="complaintDescription"
                       class="form-control"
+                      maxlength="4000"
                       placeholder="Describe the problem clearly so the maintenance team can resolve it quickly..."
                       required
                     ></textarea>
+                    <div class="character-counter"><span>Keep it clear and specific</span><output id="descriptionCharacterCount" for="complaintDescription">0 / 4000</output></div>
                   </div>
                 </div>
 
@@ -608,6 +773,19 @@
                   <option value="Pending">Pending</option>
                   <option value="In Progress">In Progress</option>
                   <option value="Resolved">Resolved</option>
+                </select>
+
+                <select id="filterPriority" class="form-control" aria-label="Filter by priority">
+                  <option value="All">All priorities</option>
+                  <option value="High">High priority</option>
+                  <option value="Medium">Medium priority</option>
+                  <option value="Low">Low priority</option>
+                </select>
+
+                <select id="complaintSort" class="form-control" aria-label="Sort complaints">
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                  <option value="priority">Highest priority</option>
                 </select>
 
                 <button type="button" id="resetFiltersBtn" class="btn btn-secondary">
@@ -778,6 +956,9 @@
 
               <div class="admin-filters">
                 <input id="adminSearchId" class="form-control" type="search" placeholder="Search complaint ID" aria-label="Search by complaint ID" />
+                <select id="adminDepartmentFilter" class="form-control" aria-label="Filter by department">
+                  <option value="All">All departments</option>
+                </select>
                 <select id="adminCategoryFilter" class="form-control" aria-label="Filter by category">
                   <option value="All">All Categories</option>
                   <option value="Internet / Wi-Fi">Internet / Wi-Fi</option>
@@ -794,6 +975,17 @@
                   <option value="In Progress">In Progress</option>
                   <option value="Resolved">Resolved</option>
                 </select>
+                <select id="adminPriorityFilter" class="form-control" aria-label="Filter by priority">
+                  <option value="All">All priorities</option>
+                  <option value="High">High priority</option>
+                  <option value="Medium">Medium priority</option>
+                  <option value="Low">Low priority</option>
+                </select>
+                <select id="adminSortFilter" class="form-control" aria-label="Sort complaints">
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                  <option value="priority">Highest priority</option>
+                </select>
                 <label class="date-filter">From <input id="adminDateFrom" class="form-control" type="date" aria-label="Filter complaints from date" /></label>
                 <label class="date-filter">To <input id="adminDateTo" class="form-control" type="date" aria-label="Filter complaints to date" /></label>
                 <button type="button" id="adminResetFiltersBtn" class="btn btn-secondary">Reset filters</button>
@@ -809,6 +1001,7 @@
                       <th>Title</th>
                       <th>Location</th>
                       <th>Submitted</th>
+                      <th>Priority</th>
                       <th>Current Status</th>
                       <th>Admin Response</th>
                       <th>Action</th>
@@ -976,6 +1169,21 @@
           </button>
         </div>
 
+        <div class="status-stepper details-status-stepper" aria-label="Complaint status progression">
+          <div id="detailsStepPending" class="step-item">
+            <div class="step-circle">1</div>
+            <div><div class="step-title">Pending</div><div class="step-desc">Report received</div></div>
+          </div>
+          <div id="detailsStepInProgress" class="step-item">
+            <div class="step-circle">2</div>
+            <div><div class="step-title">In Progress</div><div class="step-desc">Team assigned</div></div>
+          </div>
+          <div id="detailsStepResolved" class="step-item">
+            <div class="step-circle">3</div>
+            <div><div class="step-title">Resolved</div><div class="step-desc">Issue completed</div></div>
+          </div>
+        </div>
+
         <div class="details-grid">
           <div class="detail-item">
             <div class="detail-label">Student</div>
@@ -1018,6 +1226,9 @@
         <div id="detailsEvidenceHistory" class="evidence-history"></div>
 
         <div class="form-actions" style="justify-content: flex-end; margin-top: 16px;">
+          <button type="button" id="detailsAdminUpdateBtn" class="btn btn-primary hidden">
+            Update status
+          </button>
           <button type="button" id="detailsTrackShortcutBtn" class="btn btn-light-blue" data-id="">
             Track This Complaint
           </button>

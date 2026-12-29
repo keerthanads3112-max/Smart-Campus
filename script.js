@@ -121,14 +121,35 @@ function setFormBusy(form, busy) {
   button.setAttribute("aria-busy", String(busy));
 }
 
+function renderCurrentUser(user) {
+  document.getElementById("currentUserLabel").textContent =
+    user.name + " · " + (user.role === "admin" ? "Administrator" : "Student");
+  document.getElementById("currentUserAvatar").textContent = user.name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(function (part) { return part.charAt(0).toUpperCase(); })
+    .join("") || "SC";
+}
+
+function formatGreeting(name) {
+  var hour = new Date().getHours();
+  var greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  return greeting + ", " + name;
+}
+
 function showAuthenticatedApp(user) {
   currentUser = user;
   document.getElementById("authScreen").classList.add("hidden");
   document.getElementById("appLayout").classList.remove("hidden");
-  document.getElementById("currentUserLabel").textContent =
-    user.name + " · " + (user.role === "admin" ? "Administrator" : "Student");
+  document.getElementById("appLayout").classList.toggle("role-admin", user.role === "admin");
+  document.getElementById("appLayout").classList.toggle("role-student", user.role === "student");
+  renderCurrentUser(user);
   document.getElementById("complaintsNavLabel").textContent =
     user.role === "admin" ? "All Complaints" : "My Complaints";
+  var complaintsNavButton = document.querySelector('.nav-btn[data-page="complaints"]');
+  complaintsNavButton.setAttribute("aria-label", user.role === "admin" ? "All complaints" : "My complaints");
+  complaintsNavButton.setAttribute("title", user.role === "admin" ? "All complaints" : "My complaints");
 
   document.querySelectorAll(".nav-btn").forEach(function (button) {
     var page = button.getAttribute("data-page");
@@ -139,18 +160,31 @@ function showAuthenticatedApp(user) {
     );
   });
   document.getElementById("adminDashboardChart").classList.toggle("hidden", user.role !== "admin");
+  document.getElementById("statHighPriorityCard").classList.toggle("hidden", user.role !== "admin");
+  document.getElementById("studentQuickActions").classList.toggle("hidden", user.role !== "student");
+  document.getElementById("topbarNotificationBtn").classList.toggle("hidden", user.role !== "student");
   document.getElementById("profileStudentDetails").classList.toggle("hidden", user.role !== "student");
   document.getElementById("topbarRegisterBtn").classList.toggle("hidden", user.role !== "student");
   document.getElementById("dashRegisterBtn").classList.toggle("hidden", user.role !== "student");
+  document.getElementById("adminDashQueueBtn").classList.toggle("hidden", user.role !== "admin");
   document.getElementById("pageTitle").textContent =
     user.role === "admin" ? "Admin Dashboard" : "Student Dashboard";
+  document.getElementById("breadcrumbCurrent").textContent = "Dashboard";
   document.getElementById("pageSubtitle").textContent =
     user.role === "admin"
       ? "Review campus reports and follow verified resolution progress"
       : "Your campus reports and their resolution progress";
-  document.getElementById("dashboardWelcome").textContent = user.role === "student"
-    ? "Welcome back, " + user.name
-    : "Campus operations overview";
+  document.getElementById("dashboardWelcome").textContent = formatGreeting(user.name);
+  document.getElementById("dashboardIntro").textContent = user.role === "student"
+    ? "Your campus reports, progress, and updates in one place."
+    : "A live view of campus concerns and the teams working to resolve them.";
+  document.getElementById("dashboardDate").textContent = new Intl.DateTimeFormat(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date());
+  closeAccountMenu();
   document.getElementById("profileName").value = user.name;
   document.getElementById("profileEmail").value = user.email;
   document.getElementById("profileRole").value = user.role === "admin" ? "Administrator" : "Student";
@@ -190,6 +224,7 @@ function showSignedOutScreen() {
   switchRoleTab("student");
   document.getElementById("detailsModal").classList.add("hidden");
   document.getElementById("adminModal").classList.add("hidden");
+  closeAccountMenu();
   document.getElementById("appLayout").classList.add("hidden");
   document.getElementById("authScreen").classList.remove("hidden");
   clearAuthError();
@@ -375,17 +410,59 @@ function navigateTo(pageName) {
   };
   document.getElementById("pageTitle").textContent = pageTitles[pageName][0];
   document.getElementById("pageSubtitle").textContent = pageTitles[pageName][1];
+  document.getElementById("breadcrumbCurrent").textContent = pageTitles[pageName][0];
+  closeAccountMenu();
   closeMobileSidebar();
 }
 
 function openMobileSidebar() {
-  document.getElementById("sidebar").classList.add("open");
-  document.getElementById("sidebarOverlay").classList.add("show");
+  var appLayout = document.getElementById("appLayout");
+  if (window.matchMedia("(max-width: 768px)").matches) {
+    document.getElementById("sidebar").classList.add("open");
+    document.getElementById("sidebarOverlay").classList.add("show");
+    document.getElementById("menuToggleBtn").setAttribute("aria-label", "Close navigation menu");
+    return;
+  }
+  appLayout.classList.toggle("sidebar-collapsed");
+  document.getElementById("menuToggleBtn").setAttribute(
+    "aria-label",
+    appLayout.classList.contains("sidebar-collapsed") ? "Expand sidebar" : "Collapse sidebar",
+  );
 }
 
 function closeMobileSidebar() {
   document.getElementById("sidebar").classList.remove("open");
   document.getElementById("sidebarOverlay").classList.remove("show");
+  syncSidebarToggleLabel();
+}
+
+function syncSidebarToggleLabel() {
+  var appLayout = document.getElementById("appLayout");
+  var sidebar = document.getElementById("sidebar");
+  var isMobile = window.matchMedia("(max-width: 768px)").matches;
+  if (!isMobile) {
+    sidebar.classList.remove("open");
+    document.getElementById("sidebarOverlay").classList.remove("show");
+  }
+  var label = isMobile
+    ? sidebar.classList.contains("open") ? "Close navigation menu" : "Open navigation menu"
+    : appLayout.classList.contains("sidebar-collapsed") ? "Expand sidebar" : "Collapse sidebar";
+  document.getElementById("menuToggleBtn").setAttribute("aria-label", label);
+}
+
+function closeAccountMenu() {
+  var menu = document.getElementById("accountMenu");
+  var toggle = document.getElementById("accountMenuToggle");
+  if (!menu || !toggle) return;
+  menu.classList.add("hidden");
+  toggle.setAttribute("aria-expanded", "false");
+}
+
+function toggleAccountMenu() {
+  var menu = document.getElementById("accountMenu");
+  var toggle = document.getElementById("accountMenuToggle");
+  var isOpen = menu.classList.toggle("hidden") === false;
+  toggle.setAttribute("aria-expanded", String(isOpen));
 }
 
 function findComplaintById(id) {
@@ -396,30 +473,31 @@ function findComplaintById(id) {
 }
 
 function renderDashboard() {
-  var stats = {total: complaintsList.length, pending: 0, progress: 0, resolved: 0};
+  var stats = {total: complaintsList.length, pending: 0, progress: 0, resolved: 0, highPriority: 0};
   complaintsList.forEach(function (complaint) {
     if (complaint.status === "Pending") stats.pending++;
     if (complaint.status === "In Progress") stats.progress++;
     if (complaint.status === "Resolved") stats.resolved++;
+    if (complaint.priority === "High") stats.highPriority++;
   });
   document.getElementById("statTotal").textContent = stats.total;
   document.getElementById("statPending").textContent = stats.pending;
   document.getElementById("statInProgress").textContent = stats.progress;
   document.getElementById("statResolved").textContent = stats.resolved;
-  document.getElementById("adminStatusChart").innerHTML = [
+  document.getElementById("statHighPriority").textContent = stats.highPriority;
+  renderDistributionChart("adminStatusChart", [
     ["Pending", stats.pending, "chart-pending"],
     ["In Progress", stats.progress, "chart-progress"],
     ["Resolved", stats.resolved, "chart-resolved"],
-  ].map(function (item) {
-    var percent = stats.total ? Math.round((item[1] / stats.total) * 100) : 0;
-    return '<div class="status-chart-row"><div class="status-chart-label"><span>' + item[0] +
-      '</span><strong>' + item[1] + '</strong></div><div class="status-chart-track"><span class="' +
-      item[2] + '" style="width:' + percent + '%"></span></div></div>';
-  }).join("");
+  ], stats.total);
+  renderDistributionChart("adminCategoryChart", countComplaintField("category"), stats.total);
+  renderDistributionChart("adminDepartmentChart", countComplaintField("department"), stats.total);
+  renderTrendChart();
+  renderRecentActivity();
 
   var tbody = document.getElementById("recentComplaintsBody");
   if (!complaintsList.length) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b;">No complaints registered yet.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7"><div class="table-empty-state"><span class="empty-state-icon">+</span><strong>No reports yet</strong><small>New campus reports will show up here.</small></div></td></tr>';
     return;
   }
   tbody.innerHTML = complaintsList.slice(0, 5).map(function (item) {
@@ -429,8 +507,155 @@ function renderDashboard() {
       "<td>" + escapeHTML(item.category) + "</td>" +
       "<td>" + escapeHTML(item.location) + "</td>" +
       '<td class="tabular-nums">' + formatDate(item.date) + "</td>" +
-      "<td>" + createStatusBadge(item.status) + "</td></tr>";
+      "<td>" + createStatusBadge(item.status) + "</td>" +
+      '<td><button type="button" class="table-link view-details-btn" data-id="' + escapeHTML(item.id) + '">Details <span aria-hidden="true">→</span></button></td></tr>';
   }).join("");
+}
+
+function countComplaintField(field) {
+  var counts = Object.create(null);
+  complaintsList.forEach(function (complaint) {
+    var label = complaint[field] || "Unspecified";
+    counts[label] = (counts[label] || 0) + 1;
+  });
+  return Object.keys(counts).sort(function (left, right) {
+    return counts[right] - counts[left] || left.localeCompare(right);
+  }).map(function (label) {
+    return [label, counts[label], "chart-category"];
+  });
+}
+
+function renderDistributionChart(containerId, items, total) {
+  var container = document.getElementById(containerId);
+  if (!items.length) {
+    container.innerHTML = '<p class="chart-empty">Complaint data will appear here when reports are submitted.</p>';
+    return;
+  }
+  container.innerHTML = items.map(function (item) {
+    var percent = total ? Math.round((item[1] / total) * 100) : 0;
+    return '<div class="status-chart-row"><div class="status-chart-label"><span>' + escapeHTML(item[0]) +
+      '</span><strong>' + item[1] + '</strong></div><div class="status-chart-track"><span class="' +
+      item[2] + '" style="width:' + percent + '%"></span></div></div>';
+  }).join("");
+}
+
+function sortComplaints(items, sortBy) {
+  var priorityRank = {High: 0, Medium: 1, Low: 2};
+  items.sort(function (left, right) {
+    if (sortBy === "priority") {
+      return priorityRank[left.priority] - priorityRank[right.priority] ||
+        right.date.localeCompare(left.date);
+    }
+    return sortBy === "oldest"
+      ? left.date.localeCompare(right.date)
+      : right.date.localeCompare(left.date);
+  });
+}
+
+function renderAdminDepartmentOptions() {
+  var select = document.getElementById("adminDepartmentFilter");
+  var selected = select.value;
+  var departments = Array.from(new Set(complaintsList.map(function (item) {
+    return item.department || "Unspecified";
+  }))).sort(function (left, right) {
+    return left.localeCompare(right);
+  });
+  select.innerHTML = '<option value="All">All departments</option>' + departments.map(function (department) {
+    return '<option value="' + escapeHTML(department) + '">' + escapeHTML(department) + '</option>';
+  }).join("");
+  select.value = departments.includes(selected) ? selected : "All";
+}
+
+function syncChoiceButtons(selectId) {
+  var select = document.getElementById(selectId);
+  document.querySelectorAll('.choice-card[data-select-id="' + selectId + '"]').forEach(function (button) {
+    var selected = button.getAttribute("data-value") === select.value;
+    button.classList.toggle("is-selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+}
+
+function bindChoiceButtons() {
+  document.querySelectorAll(".choice-card[data-select-id]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var select = document.getElementById(button.getAttribute("data-select-id"));
+      select.value = button.getAttribute("data-value");
+      select.dispatchEvent(new Event("change", {bubbles: true}));
+      syncChoiceButtons(select.id);
+    });
+  });
+  ["complaintCategory", "complaintPriority"].forEach(syncChoiceButtons);
+}
+
+function updateDescriptionCharacterCount() {
+  var description = document.getElementById("complaintDescription");
+  document.getElementById("descriptionCharacterCount").textContent =
+    description.value.length.toLocaleString() + " / 4,000";
+}
+
+function renderTrendChart() {
+  var container = document.getElementById("adminTrendChart");
+  var now = new Date();
+  var months = [];
+  for (var offset = 5; offset >= 0; offset--) {
+    var month = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+    months.push({
+      key: month.getFullYear() + "-" + String(month.getMonth() + 1).padStart(2, "0"),
+      label: new Intl.DateTimeFormat(undefined, {month: "short"}).format(month),
+      count: 0,
+    });
+  }
+  complaintsList.forEach(function (complaint) {
+    var date = new Date(complaint.date.length === 10 ? complaint.date + "T00:00:00" : complaint.date);
+    if (Number.isNaN(date.getTime())) return;
+    var key = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
+    var bucket = months.find(function (item) { return item.key === key; });
+    if (bucket) bucket.count++;
+  });
+  var peak = months.reduce(function (maximum, month) { return Math.max(maximum, month.count); }, 0);
+  container.innerHTML = months.map(function (month) {
+    var height = peak ? Math.max(8, Math.round((month.count / peak) * 100)) : 0;
+    return '<div class="trend-column" aria-label="' + escapeHTML(month.label) + ': ' + month.count + ' complaints">' +
+      '<strong>' + month.count + '</strong><span class="trend-bar' + (month.count ? " has-value" : "") +
+      '" style="--trend-height:' + height + '%"></span><small>' + escapeHTML(month.label) + '</small></div>';
+  }).join("");
+}
+
+function renderRecentActivity() {
+  var container = document.getElementById("recentActivityList");
+  var activity = [];
+  complaintsList.forEach(function (complaint) {
+    activity.push({
+      complaint: complaint,
+      date: complaint.date,
+      label: "Report submitted",
+      description: complaint.title,
+      status: "Submitted",
+    });
+    (complaint.history || []).forEach(function (update) {
+      activity.push({
+        complaint: complaint,
+        date: update.updatedAt,
+        label: "Status updated to " + update.status,
+        description: update.response || complaint.title,
+        status: update.status,
+      });
+    });
+  });
+  activity.sort(function (left, right) {
+    return new Date(right.date).getTime() - new Date(left.date).getTime();
+  });
+  var recent = activity.slice(0, 5);
+  container.innerHTML = recent.length
+    ? recent.map(function (item) {
+      return '<article class="activity-item"><span class="activity-marker ' +
+        (item.status === "Resolved" ? "activity-marker-resolved" : item.status === "In Progress" ? "activity-marker-progress" : "") +
+        '"></span><div class="activity-item-copy"><div class="activity-item-heading"><strong>' +
+        escapeHTML(item.label) + '</strong><time>' + escapeHTML(item.date.length === 10 ? formatDate(item.date) : formatDateTime(item.date)) +
+        '</time></div><p>' + escapeHTML(item.description) + '</p><button type="button" class="activity-complaint-link" data-id="' +
+        escapeHTML(item.complaint.id) + '">' + escapeHTML(item.complaint.id) + ' <span aria-hidden="true">→</span></button></div></article>';
+    }).join("")
+    : '<div class="activity-empty"><span class="activity-empty-icon">✓</span><strong>Nothing to catch up on</strong><p>New reports and status changes will appear here.</p></div>';
 }
 
 function handleComplaintSubmit(event) {
@@ -477,14 +702,20 @@ function renderAllComplaints() {
   var searchTerm = document.getElementById("searchInput").value.trim().toLowerCase();
   var category = document.getElementById("filterCategory").value;
   var status = document.getElementById("filterStatus").value;
+  var priority = document.getElementById("filterPriority").value;
+  var sortBy = document.getElementById("complaintSort").value;
   var filtered = complaintsList.filter(function (item) {
-    return (item.id.toLowerCase().includes(searchTerm) || item.title.toLowerCase().includes(searchTerm)) &&
+    var searchable = [item.id, item.title, item.category, item.location].join(" ").toLowerCase();
+    return searchable.includes(searchTerm) &&
       (category === "All" || item.category === category) &&
-      (status === "All" || item.status === status);
+      (status === "All" || item.status === status) &&
+      (priority === "All" || item.priority === priority);
   });
+  sortComplaints(filtered, sortBy);
 
   document.getElementById("complaintsCountText").textContent =
-    "Showing " + filtered.length + " of " + complaintsList.length + " complaints";
+    "Showing " + filtered.length + " of " + complaintsList.length + " complaints" +
+    (status !== "All" ? " · " + status : "");
   var emptyState = document.getElementById("complaintsEmptyState");
   var tbody = document.getElementById("allComplaintsBody");
   emptyState.classList.toggle("hidden", filtered.length !== 0);
@@ -504,18 +735,34 @@ function renderAllComplaints() {
 }
 
 function renderHistory(container, complaint) {
-  if (!complaint.history || complaint.history.length === 0) {
-    container.innerHTML = '<p class="evidence-empty">No status updates or proof images have been posted yet.</p>';
-    return;
-  }
-  container.innerHTML = '<h3 class="card-title">Status updates &amp; proof</h3>' +
-    complaint.history.slice().reverse().map(function (update) {
-      return '<article class="evidence-card">' +
-        '<img src="' + escapeHTML(update.evidenceUrl) + '" alt="Proof for ' + escapeHTML(update.status) + ' update" loading="lazy">' +
-        '<div><h4>' + escapeHTML(update.status) + ' · ' + escapeHTML(formatDateTime(update.updatedAt)) + '</h4>' +
-        '<p>Updated by ' + escapeHTML(update.adminName) + '</p>' +
-        '<p>' + escapeHTML(update.response || "No administrator remarks provided.") + '</p></div></article>';
-    }).join("");
+  var updates = (complaint.history || []).slice().reverse();
+  var entries = updates.map(function (update) {
+    return '<article class="history-entry"><span class="history-marker"></span><div class="history-entry-body">' +
+      '<div class="history-entry-heading"><strong>' + escapeHTML(update.status) + '</strong><time>' +
+      escapeHTML(formatDateTime(update.updatedAt)) + '</time></div><p>' + escapeHTML(update.response || "No administrator remarks provided.") +
+      '</p><small>Updated by ' + escapeHTML(update.adminName) + '</small><a class="evidence-preview" href="' +
+      escapeHTML(update.evidenceUrl) + '" target="_blank" rel="noopener"><img src="' + escapeHTML(update.evidenceUrl) +
+      '" alt="Evidence for ' + escapeHTML(update.status) + ' update" loading="lazy"><span>View evidence</span></a></div></article>';
+  });
+  entries.push('<article class="history-entry history-entry-submitted"><span class="history-marker"></span><div class="history-entry-body">' +
+    '<div class="history-entry-heading"><strong>Report submitted</strong><time>' + escapeHTML(formatDate(complaint.date)) +
+    '</time></div><p>Your report was received by the campus team.</p></div></article>');
+  container.innerHTML = '<h3 class="card-title">Activity &amp; evidence</h3><div class="history-timeline">' +
+    entries.join("") + '</div>';
+}
+
+function updateStatusStepper(status, prefix) {
+  var steps = [prefix + "Pending", prefix + "InProgress", prefix + "Resolved"];
+  var activeStep = status === "Resolved" ? 2 : status === "In Progress" ? 1 : 0;
+  steps.forEach(function (id, index) {
+    var step = document.getElementById(id);
+    step.className = "step-item";
+    if (index < activeStep) step.classList.add("completed");
+    if (index === activeStep) {
+      step.classList.add("current");
+      if (activeStep === 2) step.classList.add("step-resolved");
+    }
+  });
 }
 
 function trackComplaintById(complaintId) {
@@ -548,17 +795,7 @@ function trackComplaintById(complaintId) {
   document.getElementById("trackResultAdminResponse").textContent =
     complaint.adminResponse || "No administrator response posted yet.";
 
-  var steps = ["stepPending", "stepInProgress", "stepResolved"];
-  var activeStep = complaint.status === "Resolved" ? 2 : complaint.status === "In Progress" ? 1 : 0;
-  steps.forEach(function (id, index) {
-    var step = document.getElementById(id);
-    step.className = "step-item";
-    if (index < activeStep) step.classList.add("completed");
-    if (index === activeStep) {
-      step.classList.add("current");
-      if (activeStep === 2) step.classList.add("step-resolved");
-    }
-  });
+  updateStatusStepper(complaint.status, "step");
   renderHistory(document.getElementById("trackEvidenceHistory"), complaint);
   resultCard.classList.remove("hidden");
 }
@@ -576,18 +813,26 @@ function renderQuickTrackChips() {
 function renderAdminPanel() {
   var status = document.getElementById("adminStatusFilter").value;
   var category = document.getElementById("adminCategoryFilter").value;
-  var search = document.getElementById("adminSearchId").value.trim().toUpperCase();
+  var department = document.getElementById("adminDepartmentFilter").value;
+  var priority = document.getElementById("adminPriorityFilter").value;
+  var sortBy = document.getElementById("adminSortFilter").value;
+  var search = document.getElementById("adminSearchId").value.trim().toLowerCase();
   var dateFrom = document.getElementById("adminDateFrom").value;
   var dateTo = document.getElementById("adminDateTo").value;
   var filtered = complaintsList.filter(function (item) {
-    return (!search || item.id.toUpperCase().includes(search)) &&
+    var searchable = [item.id, item.title, item.studentName, item.usn, item.department, item.location].join(" ").toLowerCase();
+    return (!search || searchable.includes(search)) &&
       (status === "All" || item.status === status) &&
       (category === "All" || item.category === category) &&
+      (department === "All" || (item.department || "Unspecified") === department) &&
+      (priority === "All" || item.priority === priority) &&
       (!dateFrom || item.date >= dateFrom) &&
       (!dateTo || item.date <= dateTo);
   });
+  sortComplaints(filtered, sortBy);
   document.getElementById("adminSummaryText").textContent =
-    "Showing " + filtered.length + " of " + complaintsList.length + " complaints";
+    "Showing " + filtered.length + " of " + complaintsList.length + " reports" +
+    (status !== "All" ? " · " + status : "");
   document.getElementById("adminEmptyState").classList.toggle("hidden", filtered.length !== 0);
   document.getElementById("adminComplaintsBody").innerHTML = filtered.map(function (item) {
     return "<tr>" +
@@ -598,9 +843,12 @@ function renderAdminPanel() {
       '<td class="cell-title">' + escapeHTML(item.title) + "</td>" +
       "<td>" + escapeHTML(item.location) + "</td>" +
       '<td class="tabular-nums">' + formatDate(item.date) + "</td>" +
+      "<td>" + createPriorityTag(item.priority) + "</td>" +
       "<td>" + createStatusBadge(item.status) + "</td>" +
       '<td style="max-width:220px; font-size:13px;">' + escapeHTML(item.adminResponse || "No response yet") + "</td>" +
-      '<td><button type="button" class="btn btn-primary btn-sm admin-manage-btn" data-id="' + escapeHTML(item.id) + '">Update Status</button></td></tr>';
+      '<td class="table-actions"><button type="button" class="btn btn-light-blue btn-sm view-details-btn" data-id="' +
+      escapeHTML(item.id) + '">Details</button><button type="button" class="btn btn-primary btn-sm admin-manage-btn" data-id="' +
+      escapeHTML(item.id) + '">Update</button></td></tr>';
   }).join("");
 }
 
@@ -614,10 +862,12 @@ function renderComplaintDetails(containerId, complaint) {
   document.getElementById("detailsModalDate").textContent = formatDate(complaint.date);
   document.getElementById("detailsModalPriority").innerHTML = createPriorityTag(complaint.priority);
   document.getElementById("detailsModalStatus").innerHTML = createStatusBadge(complaint.status);
+  updateStatusStepper(complaint.status, "detailsStep");
   document.getElementById("detailsModalDescription").textContent = complaint.description;
   document.getElementById("detailsModalResponse").textContent =
     complaint.adminResponse || "No administrator response posted yet.";
   document.getElementById("detailsTrackShortcutBtn").classList.toggle("hidden", currentUser.role !== "student");
+  document.getElementById("detailsAdminUpdateBtn").classList.toggle("hidden", currentUser.role !== "admin");
   document.getElementById("detailsTrackShortcutBtn").setAttribute("data-id", complaint.id);
   renderHistory(document.getElementById(containerId), complaint);
 }
@@ -704,9 +954,11 @@ async function refreshNotifications() {
   if (!currentUser || currentUser.role !== "student") return;
   var result = await apiRequest("/api/notifications");
   var unread = result.notifications.filter(function (item) { return !item.readAt; }).length;
-  var count = document.getElementById("notificationCount");
-  count.textContent = unread > 99 ? "99+" : String(unread);
-  count.classList.toggle("hidden", unread === 0);
+  ["notificationCount", "topbarNotificationCount"].forEach(function (id) {
+    var count = document.getElementById(id);
+    count.textContent = unread > 99 ? "99+" : String(unread);
+    count.classList.toggle("hidden", unread === 0);
+  });
   document.getElementById("notificationSummary").textContent =
     unread + " unread update" + (unread === 1 ? "" : "s");
   document.getElementById("notificationsList").innerHTML = result.notifications.length
@@ -731,12 +983,9 @@ async function handleProfileSubmit(event) {
       body: {name: document.getElementById("profileName").value.trim()},
     });
     currentUser = result.user;
-    document.getElementById("currentUserLabel").textContent =
-      currentUser.name + " · " + (currentUser.role === "admin" ? "Administrator" : "Student");
+    renderCurrentUser(currentUser);
     if (currentUser.role === "student") document.getElementById("studentName").value = currentUser.name;
-    document.getElementById("dashboardWelcome").textContent = currentUser.role === "student"
-      ? "Welcome back, " + currentUser.name
-      : "Campus operations overview";
+    document.getElementById("dashboardWelcome").textContent = formatGreeting(currentUser.name);
     showToast("Profile saved.");
   } catch (error) {
     showToast(error.message);
@@ -750,6 +999,7 @@ async function refreshAllViews() {
   complaintsList = result.complaints;
   renderDashboard();
   renderAllComplaints();
+  renderAdminDepartmentOptions();
   renderQuickTrackChips();
   if (currentUser.role === "admin") renderAdminPanel();
   if (lastTrackedId) trackComplaintById(lastTrackedId);
@@ -757,6 +1007,8 @@ async function refreshAllViews() {
 }
 
 function bindEvents() {
+  window.addEventListener("resize", syncSidebarToggleLabel);
+  syncSidebarToggleLabel();
   document.getElementById("studentLoginForm").addEventListener("submit", handleLogin);
   document.getElementById("adminLoginForm").addEventListener("submit", handleLogin);
   document.getElementById("studentSignupForm").addEventListener("submit", handleStudentSignup);
@@ -799,10 +1051,65 @@ function bindEvents() {
   document.getElementById("menuToggleBtn").addEventListener("click", openMobileSidebar);
   document.getElementById("closeSidebarBtn").addEventListener("click", closeMobileSidebar);
   document.getElementById("sidebarOverlay").addEventListener("click", closeMobileSidebar);
+  document.getElementById("accountMenuToggle").addEventListener("click", toggleAccountMenu);
+  document.getElementById("openProfileBtn").addEventListener("click", function () { navigateTo("profile"); });
+  document.getElementById("topbarNotificationBtn").addEventListener("click", function () { navigateTo("notifications"); });
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest("#accountDropdown")) closeAccountMenu();
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") closeAccountMenu();
+  });
+  document.getElementById("globalSearchInput").addEventListener("keydown", function (event) {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    var search = event.currentTarget.value.trim();
+    if (currentUser.role === "admin") {
+      document.getElementById("adminSearchId").value = search;
+      navigateTo("admin");
+      renderAdminPanel();
+    } else {
+      document.getElementById("searchInput").value = search;
+      navigateTo("complaints");
+      renderAllComplaints();
+    }
+  });
   document.getElementById("topbarRegisterBtn").addEventListener("click", function () { navigateTo("register"); });
   document.getElementById("dashRegisterBtn").addEventListener("click", function () { navigateTo("register"); });
   document.getElementById("viewAllFromDashBtn").addEventListener("click", function () { navigateTo("complaints"); });
+  document.getElementById("adminDashQueueBtn").addEventListener("click", function () { navigateTo("admin"); });
+  document.getElementById("quickSubmitComplaint").addEventListener("click", function () { navigateTo("register"); });
+  document.getElementById("quickViewHistory").addEventListener("click", function () {
+    document.getElementById("searchInput").value = "";
+    document.getElementById("filterCategory").value = "All";
+    document.getElementById("filterStatus").value = "All";
+    document.getElementById("filterPriority").value = "All";
+    document.getElementById("complaintSort").value = "newest";
+    navigateTo("complaints");
+    renderAllComplaints();
+  });
+  [["quickViewPending", "Pending"], ["quickViewResolved", "Resolved"]].forEach(function (action) {
+    document.getElementById(action[0]).addEventListener("click", function () {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("filterCategory").value = "All";
+      document.getElementById("filterStatus").value = action[1];
+      document.getElementById("filterPriority").value = "All";
+      document.getElementById("complaintSort").value = "newest";
+      navigateTo("complaints");
+      renderAllComplaints();
+    });
+  });
   document.getElementById("complaintForm").addEventListener("submit", handleComplaintSubmit);
+  document.getElementById("complaintForm").addEventListener("reset", function () {
+    window.setTimeout(function () {
+      syncChoiceButtons("complaintCategory");
+      syncChoiceButtons("complaintPriority");
+      updateDescriptionCharacterCount();
+    }, 0);
+  });
+  bindChoiceButtons();
+  document.getElementById("complaintDescription").addEventListener("input", updateDescriptionCharacterCount);
+  updateDescriptionCharacterCount();
 
   document.getElementById("copyNewIdBtn").addEventListener("click", async function () {
     var id = this.getAttribute("data-id");
@@ -823,10 +1130,14 @@ function bindEvents() {
   document.getElementById("searchInput").addEventListener("input", renderAllComplaints);
   document.getElementById("filterCategory").addEventListener("change", renderAllComplaints);
   document.getElementById("filterStatus").addEventListener("change", renderAllComplaints);
+  document.getElementById("filterPriority").addEventListener("change", renderAllComplaints);
+  document.getElementById("complaintSort").addEventListener("change", renderAllComplaints);
   document.getElementById("resetFiltersBtn").addEventListener("click", function () {
     document.getElementById("searchInput").value = "";
     document.getElementById("filterCategory").value = "All";
     document.getElementById("filterStatus").value = "All";
+    document.getElementById("filterPriority").value = "All";
+    document.getElementById("complaintSort").value = "newest";
     renderAllComplaints();
   });
   document.getElementById("trackForm").addEventListener("submit", function (event) {
@@ -841,13 +1152,19 @@ function bindEvents() {
   });
   document.getElementById("adminStatusFilter").addEventListener("change", renderAdminPanel);
   document.getElementById("adminCategoryFilter").addEventListener("change", renderAdminPanel);
+  document.getElementById("adminDepartmentFilter").addEventListener("change", renderAdminPanel);
+  document.getElementById("adminPriorityFilter").addEventListener("change", renderAdminPanel);
+  document.getElementById("adminSortFilter").addEventListener("change", renderAdminPanel);
   document.getElementById("adminSearchId").addEventListener("input", renderAdminPanel);
   document.getElementById("adminDateFrom").addEventListener("change", renderAdminPanel);
   document.getElementById("adminDateTo").addEventListener("change", renderAdminPanel);
   document.getElementById("adminResetFiltersBtn").addEventListener("click", function () {
     document.getElementById("adminSearchId").value = "";
+    document.getElementById("adminDepartmentFilter").value = "All";
     document.getElementById("adminCategoryFilter").value = "All";
     document.getElementById("adminStatusFilter").value = "All";
+    document.getElementById("adminPriorityFilter").value = "All";
+    document.getElementById("adminSortFilter").value = "newest";
     document.getElementById("adminDateFrom").value = "";
     document.getElementById("adminDateTo").value = "";
     renderAdminPanel();
@@ -878,11 +1195,29 @@ function bindEvents() {
     if (button) openDetailsModal(button.getAttribute("data-id"));
   });
   document.getElementById("adminComplaintsBody").addEventListener("click", function (event) {
+    var detailsButton = event.target.closest(".view-details-btn");
+    if (detailsButton) {
+      openDetailsModal(detailsButton.getAttribute("data-id"));
+      return;
+    }
     var button = event.target.closest(".admin-manage-btn");
     if (button) openAdminModal(button.getAttribute("data-id"));
   });
+  document.getElementById("recentComplaintsBody").addEventListener("click", function (event) {
+    var button = event.target.closest(".view-details-btn");
+    if (button) openDetailsModal(button.getAttribute("data-id"));
+  });
+  document.getElementById("recentActivityList").addEventListener("click", function (event) {
+    var button = event.target.closest(".activity-complaint-link");
+    if (button) openDetailsModal(button.getAttribute("data-id"));
+  });
   document.getElementById("closeDetailsModalBtn").addEventListener("click", closeDetailsModal);
   document.getElementById("closeDetailsFooterBtn").addEventListener("click", closeDetailsModal);
+  document.getElementById("detailsAdminUpdateBtn").addEventListener("click", function () {
+    var complaintId = document.getElementById("detailsModalId").textContent;
+    closeDetailsModal();
+    openAdminModal(complaintId);
+  });
   document.getElementById("detailsTrackShortcutBtn").addEventListener("click", function () {
     var id = this.getAttribute("data-id");
     closeDetailsModal();
